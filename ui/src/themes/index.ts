@@ -266,7 +266,25 @@ const STUDIO: Theme = {
   load: () => import("./studio"),
 };
 
-export const THEMES: Theme[] = [STANDARD, STUDIO, COMMAND, BUREAU, BRIDGE, PHOSPHOR, TERMINAL, DAYLIGHT, SPECTRUM, SOFT];
+// Studio at night: the same rules over the dark set of its tokens.
+const STUDIO_DARK: Theme = {
+  id: "studio-dark",
+  name: "Studio Dark",
+  scheme: "dark",
+  ink: {
+    ...STUDIO.ink,
+    spare: "#a66dff",
+    text: "#f2f2f2",
+    muted: "#a3a3a3",
+    faint: "#6b6b6b",
+    hairline: "#353535",
+    gridline: "#1a1a1a",
+    surface: "#1a1a1a",
+  },
+  load: () => import("./studio"),
+};
+
+export const THEMES: Theme[] = [STANDARD, STUDIO, STUDIO_DARK, COMMAND, BUREAU, BRIDGE, PHOSPHOR, TERMINAL, DAYLIGHT, SPECTRUM, SOFT];
 
 const STORAGE_KEY = "solax.theme";
 
