@@ -38,7 +38,9 @@
   --text: #f2f2f2; --muted: #a3a3a3; --faint: #8a8a8a;
   --alert: #ff6b6f; --heat-text: #fd9f68;
   --pill: #f2f2f2; --pill-text: #111111; --on-pill: #111111; --pill-scheme: light;
-  --figure-shadow: 0 2px 2px rgb(0 0 0 / 0.5);
+  /* A black shadow vanishes on this page, so the figures get a faint, wide
+     glow instead: felt more than seen, never a halo. */
+  --figure-shadow: 0 0 12px rgb(255 255 255 / 0.08);
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --tip: #262626;
 }
