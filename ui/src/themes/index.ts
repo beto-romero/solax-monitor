@@ -242,7 +242,31 @@ const TERMINAL: Theme = {
   load: () => import("./terminal"),
 };
 
-export const THEMES: Theme[] = [STANDARD, COMMAND, BUREAU, BRIDGE, PHOSPHOR, TERMINAL, DAYLIGHT, SPECTRUM, SOFT];
+const STUDIO: Theme = {
+  id: "studio",
+  name: "Studio",
+  scheme: "light",
+  ink: {
+    solar: "#f5c515",
+    grid: "#48bfff",
+    inverter: "#fd9f68",
+    spare: "#9747ff",
+    heat: "#fd9f68",
+    text: "#000000",
+    muted: "#737373",
+    faint: "#a3a3a3",
+    hairline: "#c7c7c7",
+    // The same as the card, so only the crosses show, as on Bureau.
+    gridline: "#ececec",
+    surface: "#ececec",
+    fontStyle: "",
+    fontFamily: 'Nunito, "Avenir Next", "Segoe UI", system-ui, sans-serif',
+    crosses: true,
+  },
+  load: () => import("./studio"),
+};
+
+export const THEMES: Theme[] = [STANDARD, STUDIO, COMMAND, BUREAU, BRIDGE, PHOSPHOR, TERMINAL, DAYLIGHT, SPECTRUM, SOFT];
 
 const STORAGE_KEY = "solax.theme";
 

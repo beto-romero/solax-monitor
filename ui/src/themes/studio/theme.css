@@ -1,0 +1,115 @@
+/* Studio. Beto's light Home (Figma, "Solax Monitor"): a warm grey page,
+   black ink, capital labels, units in black pills, and Bureau's crossed
+   chart grid on a pale card. */
+:root[data-theme="studio"] {
+  color-scheme: light;
+  --night: #e7e7e6; --surface: #ececec; --well: #f8f8f8; --hairline: #c7c7c7;
+  --text: #000000; --muted: #737373; --faint: #8a8a8a;
+  --sun: #f5c515; --mains: #48bfff; --ember: #fd9f68; --alert: #e5484d; --good: #64d970;
+  --caution: #f5c515; --radius: 12px; --tip: #ffffff;
+  --pill: #000000; --pill-text: #e7e6e6;
+}
+[data-theme="studio"] body { font-family: Nunito, "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+
+/* Top bar: the tabs are pills, the chosen one black. */
+[data-theme="studio"] .identity h1 { font-size: 22px; font-weight: 700; }
+[data-theme="studio"] .tabs a { border-radius: 999px; color: var(--text); }
+[data-theme="studio"] .tabs a[aria-current="page"] { background: var(--pill); color: #fff; }
+[data-theme="studio"] .pill { border-color: var(--hairline); background: transparent; }
+[data-theme="studio"] .theme-picker select { background: transparent; color: var(--text); border-color: var(--hairline); }
+
+/* The hero sits on the page itself, without a card. */
+[data-theme="studio"] .hero { background: none; border: 0; padding: 0; }
+[data-theme="studio"] .verdict { padding-bottom: 20px; border-bottom: 1px solid var(--hairline); }
+[data-theme="studio"] .verdict-mark { width: 16px; height: 16px; }
+[data-theme="studio"] .verdict-title { font-size: clamp(28px, 3vw, 40px); font-weight: 400; color: var(--text); }
+[data-theme="studio"] .verdict[data-tone="fault"] .verdict-title { color: var(--alert); }
+[data-theme="studio"] .verdict-detail { margin-top: 8px; font-size: 14px; text-transform: uppercase; color: var(--text); }
+[data-theme="studio"] #updated { font-size: 16px; font-weight: 700; color: var(--text); text-transform: uppercase; }
+[data-theme="studio"] .gauges { border-top: 0; }
+[data-theme="studio"] .gauge { border-left: 0; }
+
+/* Labels: capitals, the first word bold, a dot in the figure's chart colour
+   at the far end of the line. */
+[data-theme="studio"] :is(.gauge-label, .hero-extra .label) {
+  display: block;
+  font-size: 16px; color: var(--text); text-transform: uppercase;
+}
+[data-theme="studio"] :is(.gauge-label, .hero-extra .label) strong { font-weight: 700; }
+[data-theme="studio"] .marked :is(.gauge-label, .label)::after { content: ""; float: right; margin-top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--mark); }
+
+/* The figures, with their units in black pills at the right. */
+[data-theme="studio"] .hero-number { justify-content: space-between; align-items: flex-start; margin: 12px 0 8px; }
+[data-theme="studio"] #hero-value { font-size: clamp(64px, 7vw, 96px); font-weight: 500; letter-spacing: 0; color: var(--text); text-shadow: 0 2px 2px rgb(0 0 0 / 0.1); }
+[data-theme="studio"] :is(.gauge .hero-extra .value, .gauge-value) {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  font-size: clamp(48px, 5vw, 64px); font-weight: 500; letter-spacing: 0; color: var(--text); text-shadow: 0 2px 2px rgb(0 0 0 / 0.1);
+}
+[data-theme="studio"] :is(.hero-unit, .gauge .hero-extra .value .unit, .gauge-value .unit) {
+  flex: none; margin: 0; padding: 8px 16px; border-radius: 24px;
+  background: var(--pill); color: var(--pill-text);
+  font-size: 16px; font-weight: 800; line-height: 1; letter-spacing: 0; text-shadow: none;
+}
+[data-theme="studio"] .gauge-value { margin-top: 16px; }
+[data-theme="studio"] .gauge .hero-extra { gap: 16px; grid-template-columns: minmax(0, 1fr); }
+[data-theme="studio"] .gauge .hero-extra .value { width: 100%; }
+[data-theme="studio"][data-tone="heat"] .heat-value { color: var(--ember); }
+
+/* The lines under the figures: capitals, the first right aligned. */
+[data-theme="studio"] .hero-line { font-size: 13px; color: var(--text); text-transform: uppercase; }
+[data-theme="studio"] :is(.projection-line, .heat-peak) { justify-content: flex-end; text-align: right; }
+[data-theme="studio"] .peak-line, [data-theme="studio"] .heat-derating { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 14px; }
+[data-theme="studio"] .heat-derating.alert-heat { color: #c4561a; font-weight: 700; }
+[data-theme="studio"] .info-button { color: var(--muted); }
+
+/* Producing now: the caption above a thin bar, which runs from sun yellow
+   to sky blue. */
+[data-theme="studio"] .gauge-power { display: flex; flex-direction: column; }
+[data-theme="studio"] .gauge-power .meter-caption { order: 3; margin: 0 0 8px; font-size: 16px; color: var(--text); text-align: right; text-transform: uppercase; }
+[data-theme="studio"] .gauge-power .meter { order: 4; height: 6px; border: 0; background: var(--well); }
+[data-theme="studio"] .meter-fill { background: linear-gradient(90deg, #f5d85e, #8dd7ff); }
+[data-theme="studio"]:is([data-tone="heat"], [data-tone="fault"]) .meter-fill { background: var(--tone); }
+
+/* The chart card, as Bureau's but pale: crosses for a grid, black controls. */
+[data-theme="studio"] .chart-card { border: 1px solid #d9d9d9; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06); }
+[data-theme="studio"] .card-head h2 { font-size: 16px; font-weight: 400; text-transform: uppercase; }
+[data-theme="studio"] .card-head h2 strong { font-weight: 700; }
+[data-theme="studio"] .day-nav button,
+[data-theme="studio"] .day-nav input[type="date"] { height: 28px; border: 0; border-radius: 999px; background: var(--pill); color: #fff; color-scheme: dark; font-size: 13px; }
+[data-theme="studio"] .day-nav button { min-width: 28px; font-size: 16px; }
+[data-theme="studio"] .day-nav button.text { padding: 0 12px; font-size: 13px; color: #fff; }
+[data-theme="studio"] .chart-tab { border: 1px solid #999; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; }
+[data-theme="studio"] .chart-tab[aria-pressed="true"] { border-color: var(--pill); background: var(--pill); color: #fff; }
+[data-theme="studio"] .legend { gap: 8px; color: var(--text); font-size: 13px; }
+[data-theme="studio"] .legend .item { padding: 4px 12px; border: 1px solid var(--hairline); border-radius: 999px; }
+[data-theme="studio"] .companion-head { border-top-color: var(--hairline); }
+
+/* The Solar, Grid and Inverter cards: no box, only rules under the rows. */
+[data-theme="studio"] .sections > .card:not(.chart-card) { background: none; border: 0; padding: 0; }
+[data-theme="studio"] .section-title { font-size: 16px; font-weight: 400; color: var(--text); text-transform: uppercase; gap: 6px; }
+[data-theme="studio"] .section-title strong { font-weight: 700; }
+[data-theme="studio"] .section-title::before { width: 8px; height: 8px; border-radius: 50%; }
+[data-theme="studio"] .stat { border-top: 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
+[data-theme="studio"] .stat-head { border-bottom: 0; }
+[data-theme="studio"] .stat-head .reading :is(.live, .top) { font-size: 12px; color: var(--text); }
+[data-theme="studio"] .stat .name { color: var(--text); }
+[data-theme="studio"] .stat .note { color: var(--muted); }
+[data-theme="studio"] .stat .reading .live { color: var(--text); font-weight: 700; }
+[data-theme="studio"] .stat .reading .top { color: var(--muted); font-weight: 700; }
+[data-theme="studio"] .stat .reading .unit { color: inherit; font-weight: 400; }
+[data-theme="studio"] .stat.stat-head .reading :is(.live, .top) { font-size: 12px; font-weight: 400; color: var(--text); }
+[data-theme="studio"] .stat.group-start { margin-top: 0; border-top: 0; }
+
+/* Footer: capitals, with a rule above. */
+[data-theme="studio"] .footer { padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--text); }
+[data-theme="studio"] #footer-note { text-transform: uppercase; }
+[data-theme="studio"] .footer-action { color: var(--text); font-size: 14px; }
+
+/* Month and Year keep their layout, in the same ink. */
+[data-theme="studio"] .tile-value { font-weight: 500; }
+
+@media (max-width: 899px) {
+  [data-theme="studio"] .tabs { background: var(--night); }
+  [data-theme="studio"] .tabs a[aria-current="page"] { background: none; color: var(--text); }
+  [data-theme="studio"] .tabs a { border-radius: 0; color: var(--muted); }
+}
