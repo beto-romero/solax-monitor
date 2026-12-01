@@ -1,6 +1,16 @@
 /* Studio. Beto's light Home (Figma, "Solax Monitor"): a warm grey page,
    black ink, capital labels, units in black pills, and Bureau's crossed
    chart grid on a pale card. */
+/* Nunito, served with the theme and fetched only once Studio is chosen.
+   SIL Open Font License 1.1, see fonts/OFL.txt. One variable file covers
+   every weight; Latin only, which is all the page writes. */
+@font-face {
+  font-family: Nunito;
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("./fonts/nunito-latin.woff2") format("woff2");
+}
 :root[data-theme="studio"] {
   color-scheme: light;
   --night: #e7e7e6; --surface: #ececec; --well: #f8f8f8; --hairline: #c7c7c7;
