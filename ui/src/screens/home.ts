@@ -484,7 +484,16 @@ export function createHome(context: Context, state: AppState, controller: Contro
   const paintMeter = (watts: number, countdown: number | null) => {
     const fraction = context.limitWatts > 0 ? watts / context.limitWatts : 0;
     meter.style.width = (Math.max(0, Math.min(1, fraction)) * 100).toFixed(1) + "%";
-    caption.textContent = meterCaption(watts, context.limitWatts, countdown);
+    // The share in bold apart from its words, so a theme can set it on a
+    // line of its own: "88%" over "of the inverter's limit".
+    const words = meterCaption(watts, context.limitWatts, countdown);
+    const share = /^(\d+%) (.+)$/.exec(words);
+    if (share) {
+      const figure = document.createElement("b");
+      figure.className = "meter-figure";
+      figure.textContent = share[1];
+      caption.replaceChildren(figure, " " + share[2]);
+    } else caption.textContent = words;
   };
 
   const paintVerdict = () => {

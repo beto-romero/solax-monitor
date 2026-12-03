@@ -18,6 +18,7 @@ export function mount(home: HTMLElement): void {
     element.replaceChildren(strong, space < 0 ? "" : text.slice(space));
   };
   for (const label of home.querySelectorAll(".gauge-label, .hero-extra .label, .section-title")) boldFirst(label);
+  boldFirst(document.getElementById("system-title"));
   const title = home.querySelector(".chart-title");
   boldFirst(title);
   if (title) new MutationObserver(() => boldFirst(title)).observe(title, { childList: true });

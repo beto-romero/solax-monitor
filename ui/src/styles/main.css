@@ -915,7 +915,7 @@ body { overscroll-behavior-y: none; }
 .info-line.tip-open .info-bubble { display: block; }
 /* Parts of hero lines and notes that only some themes show. */
 .info-figure, .info-label, .updated-every, .heat-none, .note-tip { display: none; }
-.hero-line b { font-weight: inherit; }
+.hero-line b, .meter-caption b { font-weight: inherit; }
 
 /* The hero's three figures each carry a tick in the colour their line wears
    on the charts, as the section cards' headings do. Standard only for now. */

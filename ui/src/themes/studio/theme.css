@@ -27,6 +27,8 @@
   --pill: #000000; --pill-text: #e7e6e6; --on-pill: #ffffff; --pill-scheme: dark;
   /* The limit bar's sweep, sun to sky. */
   --meter-from: #f5d85e; --meter-to: #8dd7ff;
+  /* The System details badge. */
+  --violet: #9747ff;
   --figure-shadow: 0 2px 2px rgb(0 0 0 / 0.1);
   --card-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
   --radius: 12px; --tip: #ffffff;
@@ -36,7 +38,7 @@
   --night: #111111; --surface: #1a1a1a; --well: #262626; --hairline: #353535;
   --card-edge: #2a2a2a; --outline: #5c5c5c;
   --text: #f2f2f2; --muted: #a3a3a3; --faint: #8a8a8a;
-  --alert: #ff6b6f; --heat-text: #fd9f68;
+  --alert: #ff6b6f; --heat-text: #fd9f68; --violet: #a66dff;
   --pill: #f2f2f2; --pill-text: #111111; --on-pill: #111111; --pill-scheme: light;
   /* A black shadow vanishes on this page, so the figures get a faint, wide
      glow instead: felt more than seen, never a halo. */
@@ -65,7 +67,7 @@
 }
 /* The dot sits on the title's line, centred on it, not on title and detail. */
 [data-theme^="studio"] .verdict-mark { align-self: flex-start; width: 16px; height: 16px; margin-top: calc((var(--verdict-size) * 1.2 - 16px) / 2); }
-[data-theme^="studio"] .verdict-title { font-size: var(--verdict-size); font-weight: 400; line-height: 1.2; color: var(--text); }
+[data-theme^="studio"] .verdict-title { font-size: var(--verdict-size); font-weight: 300; line-height: 1.2; color: var(--text); }
 /* The time level with the title, how often it updates level with the
    detail under it. */
 [data-theme^="studio"] .verdict .updated-group {
@@ -108,27 +110,34 @@
 [data-theme^="studio"][data-tone="heat"] .heat-value { color: var(--ember); }
 
 /* The lines under the figures: capitals, the first right aligned. */
-[data-theme^="studio"] .hero-line { font-size: 13px; color: var(--text); text-transform: uppercase; }
-[data-theme^="studio"] .projection-line { flex-wrap: wrap; justify-content: flex-end; column-gap: 4px; text-align: right; font-size: 14px; }
+/* The small lines under the figures share one size, kept small so the
+   figures carry the composition. */
+[data-theme^="studio"] .gauges { --line-size: 12px; }
+[data-theme^="studio"] .hero-line { font-size: var(--line-size); color: var(--text); text-transform: uppercase; }
+[data-theme^="studio"] .projection-line { flex-wrap: wrap; justify-content: flex-end; column-gap: 4px; text-align: right; font-size: var(--line-size); }
 [data-theme^="studio"] .projection-line .info-text { display: none; }
 [data-theme^="studio"] .projection-line .info-figure { display: block; width: 100%; font-weight: 700; }
-[data-theme^="studio"] .projection-line .info-label { display: inline; }
+[data-theme^="studio"] .projection-line .info-label { display: inline; order: 2; color: var(--muted); }
+[data-theme^="studio"] .projection-line .info-tip { order: 1; }
+[data-theme^="studio"] .projection-line .info-button { width: 18px; height: 18px; }
 [data-theme^="studio"] .info-line .info-bubble { left: auto; right: 0; text-transform: none; text-align: left; }
 [data-theme^="studio"] .hero-line b { font-weight: 700; }
 [data-theme^="studio"] .peak-line .peak-at { display: block; text-align: right; }
 /* Inverter temperature, in the same build: the highest in bold over its
    label, then the rule and the derating, said either way. */
-[data-theme^="studio"] .heat-peak { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; }
+[data-theme^="studio"] .heat-peak { display: flex; flex-direction: column; align-items: flex-end; font-size: var(--line-size); }
+[data-theme^="studio"] .heat-peak-label { color: var(--muted); }
 [data-theme^="studio"] .heat-peak-value { order: -1; }
 [data-theme^="studio"] .heat-none:not([hidden]) { display: block; }
-[data-theme^="studio"] :is(.peak-line, .heat-derating, .heat-none) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 14px; }
+[data-theme^="studio"] :is(.peak-line, .heat-derating, .heat-none) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: var(--line-size); }
 [data-theme^="studio"] .heat-derating.alert-heat { color: var(--heat-text); font-weight: 700; }
 [data-theme^="studio"] .info-button { color: var(--muted); }
 
 /* Producing now: the caption above a thin bar, which runs from sun yellow
    to sky blue. */
 [data-theme^="studio"] .gauge-power { display: flex; flex-direction: column; }
-[data-theme^="studio"] .gauge-power .meter-caption { order: 3; margin: 0 0 8px; font-size: 16px; color: var(--text); text-align: right; text-transform: uppercase; }
+[data-theme^="studio"] .gauge-power .meter-caption .meter-figure { display: block; font-weight: 700; }
+[data-theme^="studio"] .gauge-power .meter-caption { order: 3; margin: 0 0 8px; font-size: var(--line-size); color: var(--text); text-align: right; text-transform: uppercase; }
 [data-theme^="studio"] .gauge-power .meter { order: 4; height: 6px; border: 0; background: var(--well); }
 [data-theme^="studio"] .meter-fill { background: linear-gradient(90deg, var(--meter-from), var(--meter-to)); }
 [data-theme^="studio"]:is([data-tone="heat"], [data-tone="fault"]) .meter-fill { background: var(--tone); }
@@ -163,6 +172,7 @@
 [data-theme^="studio"] .companion-head { border-top-color: var(--hairline); }
 
 /* The Solar, Grid and Inverter cards: no box, only rules under the rows. */
+[data-theme^="studio"] .sections { column-gap: 48px; row-gap: 32px; }
 [data-theme^="studio"] .sections > .card:not(.chart-card) { background: none; border: 0; padding: 0; }
 [data-theme^="studio"] .section-title { font-size: 16px; font-weight: 400; color: var(--text); text-transform: uppercase; gap: 6px; }
 [data-theme^="studio"] .section-title strong { font-weight: 700; }
@@ -189,7 +199,23 @@
 /* Footer: capitals, with a rule above. */
 [data-theme^="studio"] .footer { padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--text); }
 [data-theme^="studio"] #footer-note { text-transform: uppercase; }
-[data-theme^="studio"] .footer-action { color: var(--text); font-size: 14px; }
+/* System details joins Download at the right, as a pair of the same
+   buttons. */
+[data-theme^="studio"] .footer { column-gap: 24px; }
+[data-theme^="studio"] .footer-info { display: contents; }
+[data-theme^="studio"] #footer-note { margin-right: auto; }
+[data-theme^="studio"] .footer-action { gap: 8px; color: var(--text); font-size: 14px; }
+[data-theme^="studio"] .footer-action svg { width: 16px; height: 16px; }
+
+/* System details: the title as the cards' are, capitals behind a round
+   badge with a chip. */
+[data-theme^="studio"] .system-dialog { background: var(--surface); border: 1px solid var(--card-edge); border-radius: var(--radius); box-shadow: var(--card-shadow); }
+[data-theme^="studio"] .system-head h2 { display: block; font-size: 16px; line-height: 24px; font-weight: 400; text-transform: uppercase; }
+[data-theme^="studio"] .system-head h2 strong { font-weight: 700; }
+[data-theme^="studio"] .system-head h2::before {
+  content: ""; display: inline-block; vertical-align: top; margin-right: 10px; width: 24px; height: 24px; border-radius: 50%; box-shadow: var(--figure-shadow);
+  background: url("./icons/cpu-white.svg") center / 15px no-repeat, var(--violet);
+}
 
 /* Month and Year keep their layout, in the same ink. */
 [data-theme^="studio"] .tile-value { font-weight: 500; }
