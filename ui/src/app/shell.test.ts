@@ -25,7 +25,7 @@ test("silence while the poller sleeps reads as asleep until it wakes", () => {
   const resumesAt = Date.UTC(2026, 9, 4, 23, 30) / 1000;
   expect(statusOf({ ...base, sleeping: true, resumesAt, lastReadingMs: nowMs - 600_000, nowMs })).toEqual({
     kind: "asleep",
-    text: "Asleep until 05:00",
+    text: "Asleep until 5:00 am",
     stale: false,
   });
 });

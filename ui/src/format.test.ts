@@ -39,6 +39,6 @@ describe("dates and times in the plant's timezone", () => {
   });
   test("times read in the plant's timezone", () => {
     const ts = Date.UTC(2026, 9, 4, 5, 11, 0) / 1000;
-    expect(timeOfDay(ts, "Asia/Kolkata", "en-GB")).toBe("10:41");
+    expect(timeOfDay(ts, "Asia/Kolkata", "en-GB")).toBe("10:41 am");
   });
 });

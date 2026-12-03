@@ -15,8 +15,8 @@ test("the hero card's lines come from today's figures", () => {
     { decimals: 1, unit: "kWh", heroUnit: "W", timezone: "Asia/Kolkata", locale: "en-GB" },
   );
   expect(lines.projection?.text).toBe("≈ 15.0 kWh by end of day");
-  expect(lines.peak).toBe("Peak today 3,447 W at 10:41");
-  expect(lines.peakParts).toEqual({ value: "3,447 W", at: "10:41" });
+  expect(lines.peak).toBe("Peak today 3,447 W at 10:41 am");
+  expect(lines.peakParts).toEqual({ value: "3,447 W", at: "10:41 am" });
 });
 
 test("no peak yet hides the peak line", () => {

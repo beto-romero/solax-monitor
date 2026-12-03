@@ -32,7 +32,7 @@ test("the year's figures are tiles: its best month, its day records, then the li
     { label: "Best month", value: "160.2 kWh", detail: "September" },
     { label: "Best day", value: "19.9 kWh", detail: unbroken("26 Sept") },
     { label: "Lowest day", value: "3.0 kWh", detail: unbroken("23 Sept") },
-    { label: "Peak power", value: "3,447 W", detail: unbroken("22 Sept") + " 12:11" },
+    { label: "Peak power", value: "3,447 W", detail: unbroken("22 Sept") + " 12:11 pm" },
     { label: "At the inverter's limit", value: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}, ${unbroken("1 h 59 min")}` },
     { label: "Heat derating", value: "26 times", detail: `${unbroken("4 h 20 min")} in all, most on ${unbroken("26 Sept")}` },
     { label: "Specific yield", value: "62 kWh/kWp", detail: "Per kWp of panels" },

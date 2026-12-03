@@ -8,7 +8,7 @@ import { ChartGroup } from "../charts/group";
 import { createLegend } from "../charts/legend";
 import { buildPanes, seriesShown, type Pane } from "../charts/panes";
 import { chartHeights } from "../charts/sizing";
-import { formatDuration, formatNumber, timeOfDay, unitLabel } from "../format";
+import { clockTime, formatDuration, formatNumber, LOCALE, timeOfDay, unitLabel } from "../format";
 import { pathKey, projectionPath } from "../projection-path";
 import { projectionLine, type ProjectionLine } from "../projection-text";
 import { createCards } from "./cards";
@@ -560,7 +560,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
       const text = featuredValues.get(metric.key);
       if (text) text.nodeValue = formatNumber(reading.values[metric.key], metric.decimals);
     }
-    updated.textContent = new Date(reading.ts * 1000).toLocaleTimeString(undefined, { timeZone: context.timezone });
+    updated.textContent = clockTime(reading.ts, context.timezone);
 
     const lines = heroLines(now.today, now.projection, {
       decimals: context.dailyYield.decimals,
@@ -614,11 +614,11 @@ export function createHome(context: Context, state: AppState, controller: Contro
       chartNote.textContent = "Nothing recorded on " + day.date + ".";
     } else if (day.date === state.today.today) {
       const count = state.now?.today.date === day.date ? state.now.today.samples : day.count;
-      chartNote.textContent = count.toLocaleString() + " readings since midnight";
+      chartNote.textContent = count.toLocaleString(LOCALE) + " readings since midnight";
     } else {
       // The hero card always speaks for today, so a past day's closing
       // totals are stated here instead.
-      const parts = [day.count.toLocaleString() + " readings"];
+      const parts = [day.count.toLocaleString(LOCALE) + " readings"];
       for (const metric of context.registry.metrics.filter((candidate) => candidate.summary)) {
         const closing = day.closing[metric.key];
         if (closing !== null && closing !== undefined) {

@@ -2,7 +2,7 @@ import type { Context } from "../app/context";
 import type { AppState } from "../app/state";
 import { BarChart } from "../charts/bars";
 import { yearFigures, type YearFigures } from "../figures";
-import { formatNumber } from "../format";
+import { formatNumber, LOCALE } from "../format";
 import { monthName, nearestYear } from "../periods";
 import { createPeriodFrame, historyErrorSentence, type Tile } from "./period";
 import { recordTiles, type RecordOptions } from "./records";
@@ -29,7 +29,7 @@ export function yearLines(figures: YearFigures, options: RecordOptions): YearLin
 }
 
 function shortMonth(monthNumber: number): string {
-  return new Date(Date.UTC(2000, monthNumber - 1, 1)).toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
+  return new Date(Date.UTC(2000, monthNumber - 1, 1)).toLocaleDateString(LOCALE, { month: "short", timeZone: "UTC" });
 }
 
 export function createYear(context: Context, state: AppState): Screen {
@@ -90,7 +90,7 @@ export function createYear(context: Context, state: AppState): Screen {
     });
     frame.setTotal(lines.total);
     const dayCount = figuresOfYear.months.reduce((total, month) => total + month.daysRecorded, 0);
-    frame.average.textContent = dayCount.toLocaleString() + (dayCount === 1 ? " day recorded" : " days recorded");
+    frame.average.textContent = dayCount.toLocaleString(LOCALE) + (dayCount === 1 ? " day recorded" : " days recorded");
     frame.setComparison(null);
     frame.setTiles(lines.tiles);
 

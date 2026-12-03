@@ -1,6 +1,6 @@
 import type { Health } from "../api/bindings";
 import { browserVisibility } from "../data/live";
-import { formatBytes, formatDuration, timeOfDay } from "../format";
+import { clockTime, formatBytes, formatDuration, timeOfDay } from "../format";
 import type { Context } from "./context";
 import type { AppState } from "./state";
 
@@ -134,7 +134,7 @@ export function startShell(context: Context, state: AppState): void {
     faultPillText.textContent = severity === "fault" || severity === "warn" ? (health.run_mode ?? "Fault") : "Error reported";
     const detail = codes.map((entry) => entry.label).join("  ·  ");
     faultPillCodes.textContent = detail ? "  ·  " + detail : "";
-    faultPill.title = ts ? "as of " + new Date(ts * 1000).toLocaleTimeString(undefined, { timeZone: context.timezone }) : "";
+    faultPill.title = ts ? "as of " + clockTime(ts, context.timezone) : "";
   };
 
   const paintFooter = () => {

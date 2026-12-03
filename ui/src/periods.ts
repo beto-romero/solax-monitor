@@ -1,3 +1,4 @@
+import { LOCALE } from "./format";
 function toUtc(date: string): number {
   const [year, month, day] = date.split("-").map(Number);
   return Date.UTC(year, month - 1, day);
@@ -66,10 +67,10 @@ export function nearestYear(years: string[], target: string): string | null {
   return nearest(years, target, Number);
 }
 
-export function monthTitle(month: string, locale?: string): string {
+export function monthTitle(month: string, locale = LOCALE): string {
   return new Date(toUtc(month + "-01")).toLocaleDateString(locale, { month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-export function monthName(month: string, locale?: string): string {
+export function monthName(month: string, locale = LOCALE): string {
   return new Date(toUtc(month + "-01")).toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
 }

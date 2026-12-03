@@ -1,6 +1,11 @@
 const MISSING = "–";
 
-export function formatNumber(value: number | string | null | undefined, decimals: number, locale?: string): string {
+/** The interface is in English whatever the browser's language: numbers,
+ * dates and month names are written as in British English, times on a
+ * 12-hour clock ("10:45 am"). */
+export const LOCALE = "en-GB";
+
+export function formatNumber(value: number | string | null | undefined, decimals: number, locale = LOCALE): string {
   if (value === null || value === undefined) return MISSING;
   if (typeof value === "string") return value;
   return value.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
@@ -15,7 +20,7 @@ const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"];
 
 /** A size on disk in the largest unit it fills, counting in 1,024s as file
  * managers do: whole bytes and kilobytes, a tenth of anything larger. */
-export function formatBytes(bytes: number, locale?: string): string {
+export function formatBytes(bytes: number, locale = LOCALE): string {
   let value = bytes;
   let unit = 0;
   while (value >= 1024 && unit < SIZE_UNITS.length - 1) {
@@ -41,6 +46,11 @@ export function localDate(ts: number, timezone: string): string {
 }
 
 /** Hours and minutes of a reading in the plant's timezone. */
-export function timeOfDay(ts: number, timezone: string, locale?: string): string {
-  return new Date(ts * 1000).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", timeZone: timezone });
+export function timeOfDay(ts: number, timezone: string, locale = LOCALE): string {
+  return new Date(ts * 1000).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: timezone });
+}
+
+/** Hours, minutes and seconds, for the clock beside the status. */
+export function clockTime(ts: number, timezone: string, locale = LOCALE): string {
+  return new Date(ts * 1000).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: timezone });
 }

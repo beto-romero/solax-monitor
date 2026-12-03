@@ -26,7 +26,7 @@ test("each figure is a tile led by its value, with its detail underneath", () =>
   expect(monthLines(september, "August", options).tiles).toEqual([
     { label: "Best day", value: "17.9 kWh", detail: unbroken("14 Sept") },
     { label: "Lowest day", value: "4.2 kWh", detail: unbroken("3 Sept") },
-    { label: "Peak power", value: "3,447 W", detail: unbroken("22 Sept") + " 12:11" },
+    { label: "Peak power", value: "3,447 W", detail: unbroken("22 Sept") + " 12:11 pm" },
     { label: "At the inverter's limit", value: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}, ${unbroken("1 h 59 min")}` },
     { label: "Heat derating", value: "26 times", detail: `${unbroken("4 h 20 min")} in all, most on ${unbroken("26 Sept")}` },
     { label: "Specific yield", value: "104 kWh/kW", detail: "Per kW of inverter rating" },

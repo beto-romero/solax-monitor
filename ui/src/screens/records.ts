@@ -1,11 +1,11 @@
 import type { DayRecords } from "../figures";
-import { formatDuration, formatNumber, timeOfDay } from "../format";
+import { formatDuration, formatNumber, LOCALE, timeOfDay } from "../format";
 import type { Tile } from "./period";
 
 export interface RecordOptions { decimals: number; unit: string; heroUnit: string; timezone: string; locale?: string }
 
 /** A day such as "14 Sept", held on one line like any other figure. */
-export function dayLabel(date: string, locale?: string): string {
+export function dayLabel(date: string, locale = LOCALE): string {
   return new Date(date + "T00:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }).replaceAll(" ", "\u00a0");
 }
 
