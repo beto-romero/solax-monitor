@@ -1,5 +1,5 @@
 import type uPlot from "uplot";
-import { colour, FAINT, pixelRatio } from "./theme";
+import { colour, CROSS, FAINT, pixelRatio } from "./theme";
 
 interface AxisTicks {
   _splits?: number[] | null;
@@ -16,7 +16,7 @@ export function crossesPlugin(): uPlot.Plugin {
         const { left, top, width, height } = chart.bbox;
         const context = chart.ctx;
         context.save();
-        context.strokeStyle = colour(FAINT, 0.8);
+        context.strokeStyle = CROSS ?? colour(FAINT, 0.8);
         context.lineWidth = ratio;
         context.beginPath();
         for (const time of ticksOf(0)) {

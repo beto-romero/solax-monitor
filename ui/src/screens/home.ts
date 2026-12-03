@@ -201,7 +201,10 @@ const MARKUP = `
         <div class="legend companion-legend"></div>
       </div>
       <div id="companion-chart"></div>
-      <p class="muted chart-note">Loading today's readings.</p>
+      <div class="chart-foot">
+        <p class="muted chart-note">Loading today's readings.</p>
+        <p class="muted chart-date"></p>
+      </div>
     </div>
   </section>
 `;
@@ -290,6 +293,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
   const companionTabs = find(".chart-tabs");
   const companionElement = find("#companion-chart");
   const chartNote = find(".chart-note");
+  const chartDate = find(".chart-date");
   const chartKey = find(".chart-key");
   const keyAtLimit = find(".key.at-limit");
   const keyDerating = find(".key.derating");
@@ -613,6 +617,9 @@ export function createHome(context: Context, state: AppState, controller: Contro
     chartCard.classList.toggle("historical", !isToday);
     const title = pane ? pane.title : "Power";
     chartTitle.textContent = isToday ? title + " today" : title;
+    // The day under the second chart, for a theme that sets it in a card
+    // away from the day picker: "30 Oct 2026".
+    chartDate.textContent = new Date(state.selectedDate + "T12:00:00Z").toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   };
 
   const paintNote = () => {

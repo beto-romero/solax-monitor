@@ -19,6 +19,11 @@ export interface ChartInk {
   fontFamily: string;
   /** Crosses where the grid lines meet, in place of the lines. */
   crosses: boolean;
+  /** The crosses' own colour; the faint ink, softened, when left out. */
+  cross?: string;
+  /** Time labels alone under the plot: no tick marks over them and no date
+   * under the first, for a theme whose day picker already names the day. */
+  bareTimeAxis?: boolean;
 }
 
 /** What a theme adds to the page beyond its styles. */
@@ -256,12 +261,14 @@ const STUDIO: Theme = {
     muted: "#737373",
     faint: "#a3a3a3",
     hairline: "#c7c7c7",
-    // The same as the card, so only the crosses show, as on Bureau.
-    gridline: "#ececec",
+    // Lines a touch lighter than the card, under darker crosses.
+    gridline: "#f1f1f1",
+    cross: "#c5c5c5",
     surface: "#ececec",
     fontStyle: "",
     fontFamily: 'Nunito, "Avenir Next", "Segoe UI", system-ui, sans-serif',
     crosses: true,
+    bareTimeAxis: true,
   },
   load: () => import("./studio"),
 };
@@ -278,7 +285,8 @@ const STUDIO_DARK: Theme = {
     muted: "#a3a3a3",
     faint: "#6b6b6b",
     hairline: "#3a3a3a",
-    gridline: "#232323",
+    gridline: "#2a2a2a",
+    cross: "#4a4a4a",
     surface: "#232323",
   },
   load: () => import("./studio"),

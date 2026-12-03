@@ -11,7 +11,7 @@ import { ceilingPlugin, peakBandHeight, peakPlugin } from "./plugins";
 import { operatingRange } from "./range";
 import { rebuildNeeded } from "./redraw";
 import { stretchesPlugin } from "./stretches";
-import { axisFont, axisTextSize, colour, CROSSES, FAINT, GRID, HAIRLINE, pixelRatio } from "./theme";
+import { axisFont, axisTextSize, BARE_TIME_AXIS, colour, CROSSES, FAINT, GRID, HAIRLINE, pixelRatio } from "./theme";
 import { tooltipPlugin } from "./tooltip";
 import { defaultWindow } from "./window";
 
@@ -46,6 +46,10 @@ interface ResolvedAxis {
   ticks: { size: number };
   font: [string];
 }
+
+// "10:45am", as uPlot writes a time tick of its own. Made on first use.
+let clockFormat: ((date: Date) => string) | null = null;
+const clockLabel = (date: Date) => (clockFormat ??= uPlot.fmtDate("{h}:{mm}{aa}"))(date);
 
 function axisOptions(textSize: number, extra: uPlot.Axis): uPlot.Axis {
   return {
@@ -268,7 +272,16 @@ export class DayChart implements GroupMember {
     // quarter-hour ticks, and uPlot's default spacing ran "10:45am" into the
     // label beside it.
     const axes: uPlot.Axis[] = [
-      axisOptions(textSize, { space: () => textSize * 6 }),
+      axisOptions(textSize, {
+        space: () => textSize * 6,
+        // The time alone, for a theme whose day picker already names the day.
+        ...(BARE_TIME_AXIS
+          ? {
+              ticks: { show: false },
+              values: (_plot: uPlot, ticks: number[]) => ticks.map((tick) => clockLabel(uPlot.tzDate(new Date(tick * 1000), options.timezone))),
+            }
+          : {}),
+      }),
       axisOptions(textSize, { scale: "y", values: tickValues(pane.units[0]), size: axisSize, space: 44 }),
     ];
     // The right axis draws no grid of its own: two sets of lines at unrelated

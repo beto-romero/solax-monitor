@@ -156,7 +156,9 @@
   border: 1px solid var(--card-edge); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow);
 }
 [data-theme^="studio"] .chart-card.historical .chart-part { border-color: var(--faint); }
-[data-theme^="studio"] .chart-companion:has(> .companion-head[hidden]):has(> .chart-note[hidden]) { display: none; }
+/* The note and, at its right, the day the charts show. */
+[data-theme^="studio"] .chart-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+[data-theme^="studio"] .chart-date { display: block; flex: none; text-align: right; }
 [data-theme^="studio"] .card-head h2 { font-size: 16px; font-weight: 400; text-transform: uppercase; }
 [data-theme^="studio"] .card-head h2 strong { font-weight: 700; }
 [data-theme^="studio"] .day-nav button,

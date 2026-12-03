@@ -354,6 +354,10 @@ body.stale .hero-extra .value { color: var(--faint); }
 /* The two charts' halves of the card: only a grouping here, so a theme can
    set each chart in a card of its own. */
 .chart-part { display: contents; }
+/* The note under the charts and the day beside it, which only a theme that
+   sets the charts apart shows. */
+.chart-foot { display: contents; }
+.chart-date { display: none; }
 
 /* The key to the stretches marked on the power chart, each swatch the
    colour of its strip along the chart's foot. Padding, not margins: the
