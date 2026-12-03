@@ -184,21 +184,25 @@ const MARKUP = `
     </div>
   </section>
   <section class="card chart-card">
-    <div class="card-head">
-      <h2 class="chart-title">Power</h2>
-      <div class="legend main-legend"></div>
+    <div class="chart-part chart-main">
+      <div class="card-head">
+        <h2 class="chart-title">Power</h2>
+        <div class="legend main-legend"></div>
+      </div>
+      <div id="chart"></div>
+      <div class="chart-key" hidden>
+        <span class="key derating">Heat derating</span>
+        <span class="key at-limit">At the inverter's limit</span>
+      </div>
     </div>
-    <div id="chart"></div>
-    <div class="chart-key" hidden>
-      <span class="key derating">Heat derating</span>
-      <span class="key at-limit">At the inverter's limit</span>
+    <div class="chart-part chart-companion">
+      <div class="card-head companion-head">
+        <div class="chart-tabs" role="group" aria-label="Second chart"></div>
+        <div class="legend companion-legend"></div>
+      </div>
+      <div id="companion-chart"></div>
+      <p class="muted chart-note">Loading today's readings.</p>
     </div>
-    <div class="card-head companion-head">
-      <div class="chart-tabs" role="group" aria-label="Second chart"></div>
-      <div class="legend companion-legend"></div>
-    </div>
-    <div id="companion-chart"></div>
-    <p class="muted chart-note">Loading today's readings.</p>
   </section>
 `;
 
@@ -461,6 +465,14 @@ export function createHome(context: Context, state: AppState, controller: Contro
       (parseFloat(cardStyle.borderTopWidth) || 0) +
       (parseFloat(cardStyle.borderBottomWidth) || 0) +
       boxHeight(chartCard.querySelector(".card-head")) +
+      // A theme may set the two charts in cards of their own: their frames
+      // and the gap between them. Both are nothing while the parts only
+      // group the markup.
+      [...chartCard.querySelectorAll(".chart-part")].reduce((sum, part) => {
+        const style = getComputedStyle(part);
+        return sum + (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0) + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.borderBottomWidth) || 0);
+      }, 0) +
+      (parseFloat(cardStyle.rowGap) || 0) +
       boxHeight(companionHead) +
       boxHeight(chartKey) +
       boxHeight(chartNote) +
