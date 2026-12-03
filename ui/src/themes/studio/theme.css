@@ -75,11 +75,11 @@
   align-items: center; justify-items: end; column-gap: 8px;
   padding-top: calc((var(--verdict-size) * 1.2 - 20px) / 2);
 }
-[data-theme^="studio"] .updated-every { display: block; grid-column: 1 / -1; align-self: end; font-size: 14px; color: var(--text); text-transform: uppercase; }
+[data-theme^="studio"] .updated-every { display: block; grid-column: 1 / -1; align-self: end; font-size: 12px; color: var(--text); text-transform: uppercase; }
 [data-theme^="studio"] .updated-every b { font-weight: 700; }
 [data-theme^="studio"] .verdict[data-tone="fault"] .verdict-title { color: var(--alert); }
 [data-theme^="studio"] .verdict-detail { margin-top: 8px; font-size: 14px; text-transform: uppercase; color: var(--text); }
-[data-theme^="studio"] #updated { font-size: 16px; font-weight: 700; color: var(--text); text-transform: uppercase; }
+[data-theme^="studio"] #updated { font-size: 14px; font-weight: 700; color: var(--text); text-transform: uppercase; }
 [data-theme^="studio"] .gauges { border-top: 0; }
 [data-theme^="studio"] .gauge { border-left: 0; }
 
@@ -112,14 +112,18 @@
 /* The lines under the figures: capitals, the first right aligned. */
 /* The small lines under the figures share one size, kept small so the
    figures carry the composition. */
-[data-theme^="studio"] .gauges { --line-size: 12px; }
-[data-theme^="studio"] .hero-line { font-size: var(--line-size); color: var(--text); text-transform: uppercase; }
-[data-theme^="studio"] .projection-line { flex-wrap: wrap; justify-content: flex-end; column-gap: 4px; text-align: right; font-size: var(--line-size); }
+[data-theme^="studio"] .gauges { --line-size: 12px; --line-height: 16px; }
+[data-theme^="studio"] .hero-line { font-size: var(--line-size); line-height: var(--line-height); color: var(--text); text-transform: uppercase; }
+/* Every line the same height and the first one the same distance under its
+   figure, so the lines, and the rules between them, line up across the
+   gauges. */
+[data-theme^="studio"] .gauge .hero-line:is(.projection-line, .heat-peak) { margin-top: 12px; }
+[data-theme^="studio"] .projection-line { flex-wrap: wrap; justify-content: flex-end; gap: 0 4px; text-align: right; font-size: var(--line-size); }
 [data-theme^="studio"] .projection-line .info-text { display: none; }
 [data-theme^="studio"] .projection-line .info-figure { display: block; width: 100%; font-weight: 700; }
 [data-theme^="studio"] .projection-line .info-label { display: inline; order: 2; color: var(--muted); }
-[data-theme^="studio"] .projection-line .info-tip { order: 1; }
-[data-theme^="studio"] .projection-line .info-button { width: 18px; height: 18px; }
+[data-theme^="studio"] .projection-line .info-tip { order: 1; display: flex; height: var(--line-height); }
+[data-theme^="studio"] .projection-line .info-button { width: 16px; height: var(--line-height); margin: 0; }
 [data-theme^="studio"] .info-line .info-bubble { left: auto; right: 0; text-transform: none; text-align: left; }
 [data-theme^="studio"] .hero-line b { font-weight: 700; }
 [data-theme^="studio"] .peak-line .peak-at { display: block; text-align: right; }
@@ -197,7 +201,7 @@
 [data-theme^="studio"] .stat.group-start { margin-top: 0; border-top: 0; }
 
 /* Footer: capitals, with a rule above. */
-[data-theme^="studio"] .footer { padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--text); }
+[data-theme^="studio"] .footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--text); }
 [data-theme^="studio"] #footer-note { text-transform: uppercase; }
 /* System details joins Download at the right, as a pair of the same
    buttons. */
