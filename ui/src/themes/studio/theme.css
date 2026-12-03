@@ -189,6 +189,11 @@
 /* The Solar, Grid and Inverter cards: no box, only rules under the rows. */
 [data-theme^="studio"] .sections { column-gap: 48px; row-gap: 32px; }
 [data-theme^="studio"] .sections > .card:not(.chart-card) { background: none; border: 0; padding: 0; }
+/* Under the charts, boxless rows edge to edge read wider than the cards
+   above them, so they step in a little. Not in the left column. */
+@media (max-width: 1399px) {
+  [data-theme^="studio"] .sections > .card:not(.chart-card) { padding-inline: 8px; }
+}
 [data-theme^="studio"] .section-title { font-size: 16px; font-weight: 400; color: var(--text); text-transform: uppercase; gap: 6px; }
 [data-theme^="studio"] .section-title strong { font-weight: 700; }
 [data-theme^="studio"] .section-title { gap: 10px; }
