@@ -53,11 +53,28 @@
 [data-theme^="studio"] .pill { border-color: var(--hairline); background: transparent; }
 [data-theme^="studio"] .theme-picker select { background: transparent; color: var(--text); border-color: var(--hairline); }
 
+/* More room between the status, the charts and the cards. */
+[data-theme^="studio"] .screen[data-screen="home"] { gap: 40px; }
+
 /* The hero sits on the page itself, without a card. */
 [data-theme^="studio"] .hero { background: none; border: 0; padding: 0; }
-[data-theme^="studio"] .verdict { padding-bottom: 20px; border-bottom: 1px solid var(--hairline); }
-[data-theme^="studio"] .verdict-mark { width: 16px; height: 16px; }
-[data-theme^="studio"] .verdict-title { font-size: clamp(28px, 3vw, 40px); font-weight: 400; color: var(--text); }
+[data-theme^="studio"] .verdict {
+  --verdict-size: clamp(28px, 3vw, 40px);
+  align-items: stretch;
+  padding-bottom: 20px; border-bottom: 1px solid var(--hairline);
+}
+/* The dot sits on the title's line, centred on it, not on title and detail. */
+[data-theme^="studio"] .verdict-mark { align-self: flex-start; width: 16px; height: 16px; margin-top: calc((var(--verdict-size) * 1.2 - 16px) / 2); }
+[data-theme^="studio"] .verdict-title { font-size: var(--verdict-size); font-weight: 400; line-height: 1.2; color: var(--text); }
+/* The time level with the title, how often it updates level with the
+   detail under it. */
+[data-theme^="studio"] .verdict .updated-group {
+  display: grid; grid-template-columns: auto auto; grid-template-rows: auto 1fr;
+  align-items: center; justify-items: end; column-gap: 8px;
+  padding-top: calc((var(--verdict-size) * 1.2 - 20px) / 2);
+}
+[data-theme^="studio"] .updated-every { display: block; grid-column: 1 / -1; align-self: end; font-size: 14px; color: var(--text); text-transform: uppercase; }
+[data-theme^="studio"] .updated-every b { font-weight: 700; }
 [data-theme^="studio"] .verdict[data-tone="fault"] .verdict-title { color: var(--alert); }
 [data-theme^="studio"] .verdict-detail { margin-top: 8px; font-size: 14px; text-transform: uppercase; color: var(--text); }
 [data-theme^="studio"] #updated { font-size: 16px; font-weight: 700; color: var(--text); text-transform: uppercase; }
@@ -92,8 +109,19 @@
 
 /* The lines under the figures: capitals, the first right aligned. */
 [data-theme^="studio"] .hero-line { font-size: 13px; color: var(--text); text-transform: uppercase; }
-[data-theme^="studio"] :is(.projection-line, .heat-peak) { justify-content: flex-end; text-align: right; }
-[data-theme^="studio"] .peak-line, [data-theme^="studio"] .heat-derating { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 14px; }
+[data-theme^="studio"] .projection-line { flex-wrap: wrap; justify-content: flex-end; column-gap: 4px; text-align: right; font-size: 14px; }
+[data-theme^="studio"] .projection-line .info-text { display: none; }
+[data-theme^="studio"] .projection-line .info-figure { display: block; width: 100%; font-weight: 700; }
+[data-theme^="studio"] .projection-line .info-label { display: inline; }
+[data-theme^="studio"] .info-line .info-bubble { left: auto; right: 0; text-transform: none; text-align: left; }
+[data-theme^="studio"] .hero-line b { font-weight: 700; }
+[data-theme^="studio"] .peak-line .peak-at { display: block; text-align: right; }
+/* Inverter temperature, in the same build: the highest in bold over its
+   label, then the rule and the derating, said either way. */
+[data-theme^="studio"] .heat-peak { display: flex; flex-direction: column; align-items: flex-end; font-size: 14px; }
+[data-theme^="studio"] .heat-peak-value { order: -1; }
+[data-theme^="studio"] .heat-none:not([hidden]) { display: block; }
+[data-theme^="studio"] :is(.peak-line, .heat-derating, .heat-none) { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 14px; }
 [data-theme^="studio"] .heat-derating.alert-heat { color: var(--heat-text); font-weight: 700; }
 [data-theme^="studio"] .info-button { color: var(--muted); }
 
@@ -111,7 +139,22 @@
 [data-theme^="studio"] .card-head h2 strong { font-weight: 700; }
 [data-theme^="studio"] .day-nav button,
 [data-theme^="studio"] .day-nav input[type="date"] { height: 28px; border: 0; border-radius: 999px; background: var(--pill); color: var(--on-pill); color-scheme: var(--pill-scheme); font-size: 13px; }
-[data-theme^="studio"] .day-nav button { min-width: 28px; font-size: 16px; }
+[data-theme^="studio"] .day-nav :is(.day-prev, .day-next) { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; font-size: 0; }
+[data-theme^="studio"] .day-nav :is(.day-prev, .day-next)::before {
+  content: ""; width: 16px; height: 16px; background: currentColor;
+  mask: url("./icons/arrow-left.svg") center / 16px no-repeat;
+}
+[data-theme^="studio"] .day-nav .day-next::before { mask-image: url("./icons/arrow-right.svg"); }
+/* The calendar icon at the left of the date. The browser's own picker
+   button is stretched invisibly over it, so the icon opens the picker. */
+[data-theme^="studio"] .day-nav input[type="date"] {
+  position: relative; padding: 0 12px 0 34px;
+  background: var(--pill) url("./icons/calendar-white.svg") 12px center / 15px no-repeat;
+}
+[data-theme="studio-dark"] .day-nav input[type="date"] { background-image: url("./icons/calendar-dark.svg"); }
+[data-theme^="studio"] .day-nav input[type="date"]::-webkit-calendar-picker-indicator {
+  position: absolute; left: 0; top: 0; width: 34px; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer;
+}
 [data-theme^="studio"] .day-nav button.text { padding: 0 12px; font-size: 13px; color: var(--on-pill); }
 [data-theme^="studio"] .chart-tab { border: 1px solid var(--outline); border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; }
 [data-theme^="studio"] .chart-tab[aria-pressed="true"] { border-color: var(--pill); background: var(--pill); color: var(--on-pill); }
@@ -123,12 +166,20 @@
 [data-theme^="studio"] .sections > .card:not(.chart-card) { background: none; border: 0; padding: 0; }
 [data-theme^="studio"] .section-title { font-size: 16px; font-weight: 400; color: var(--text); text-transform: uppercase; gap: 6px; }
 [data-theme^="studio"] .section-title strong { font-weight: 700; }
-[data-theme^="studio"] .section-title::before { width: 8px; height: 8px; border-radius: 50%; }
+[data-theme^="studio"] .section-title { gap: 10px; }
+[data-theme^="studio"] .section-title::before { width: 24px; height: 24px; border-radius: 50%; box-shadow: var(--figure-shadow); }
+[data-theme^="studio"] .section-title.solar::before { background: url("./icons/sun-white.svg") center / 15px no-repeat, var(--sun); }
+[data-theme^="studio"] .section-title.grid::before { background: url("./icons/zap-white.svg") center / 15px no-repeat, var(--mains); }
+[data-theme^="studio"] .section-title.inverter::before { background: url("./icons/circuit-board-white.svg") center / 15px no-repeat, var(--ember); }
 [data-theme^="studio"] .stat { border-top: 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
 [data-theme^="studio"] .stat-head { border-bottom: 0; }
 [data-theme^="studio"] .stat-head .reading :is(.live, .top) { font-size: 12px; color: var(--text); }
 [data-theme^="studio"] .stat .name { color: var(--text); }
-[data-theme^="studio"] .stat .note { color: var(--muted); }
+[data-theme^="studio"] .stat .note { display: none; }
+[data-theme^="studio"] .note-tip { position: relative; display: inline-flex; vertical-align: middle; margin-left: 2px; }
+[data-theme^="studio"] .note-tip .info-button { width: 20px; height: 20px; color: var(--muted); }
+[data-theme^="studio"] .note-tip .info-bubble { top: calc(100% + 4px); left: -8px; }
+[data-theme^="studio"] .note-tip:is(:hover, :focus-within) .info-bubble { display: block; }
 [data-theme^="studio"] .stat .reading .live { color: var(--text); font-weight: 700; }
 [data-theme^="studio"] .stat .reading .top { color: var(--muted); font-weight: 700; }
 [data-theme^="studio"] .stat .reading .unit { color: inherit; font-weight: 400; }

@@ -33,12 +33,16 @@ export function heroLines(
   today: Pick<DaySummary, "yield_kwh" | "peak_power_w" | "peak_at">,
   projection: Projection,
   options: HeroLineOptions,
-): { projection: ProjectionLine | null; peak: string | null } {
-  const peak =
+): { projection: ProjectionLine | null; peak: string | null; peakParts: { value: string; at: string } | null } {
+  const peakParts =
     today.peak_power_w !== null && today.peak_at !== null
-      ? `Peak today ${formatNumber(today.peak_power_w, 0, options.locale)} ${options.heroUnit} at ${timeOfDay(today.peak_at, options.timezone, options.locale)}`
+      ? {
+          value: `${formatNumber(today.peak_power_w, 0, options.locale)} ${options.heroUnit}`,
+          at: timeOfDay(today.peak_at, options.timezone, options.locale),
+        }
       : null;
-  return { projection: projectionLine(projection, options.decimals, options.unit, options.locale), peak };
+  const peak = peakParts ? `Peak today ${peakParts.value} at ${peakParts.at}` : null;
+  return { projection: projectionLine(projection, options.decimals, options.unit, options.locale), peak, peakParts };
 }
 
 /** The words under the meter: the seconds left before the inverter feeds
@@ -135,6 +139,7 @@ const MARKUP = `
       <span class="updated-group">
         <span class="tick"></span>
         <span id="updated">no reading yet</span>
+        <span class="updated-every">Updates every <b></b></span>
       </span>
     </div>
     <div class="gauges">
@@ -150,6 +155,8 @@ const MARKUP = `
         <div class="hero-extras"></div>
         <p class="hero-line info-line projection-line" hidden>
           <span class="info-text"></span>
+          <span class="info-figure"></span>
+          <span class="info-label"></span>
           <span class="info-tip">
             <button type="button" class="info-button" aria-label="How this is estimated" aria-expanded="false" aria-describedby="projection-tip">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -162,7 +169,8 @@ const MARKUP = `
       <div class="gauge gauge-heat" hidden>
         <p class="gauge-label">Inverter temperature</p>
         <p class="gauge-value"><span class="heat-value">–</span><span class="unit"></span></p>
-        <p class="hero-line heat-peak" hidden></p>
+        <p class="hero-line heat-peak" hidden><span class="heat-peak-label">Highest today</span> <b class="heat-peak-value"></b></p>
+        <p class="hero-line heat-none" hidden>No heat derating today</p>
         <p class="hero-line info-line heat-derating alert-heat" hidden>
           <span class="info-text"></span>
           <span class="info-tip">
@@ -227,6 +235,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
   const heatValue = find(".heat-value");
   const heatPeak = find(".heat-peak");
   const heatDerating = find(".heat-derating");
+  const heatNone = find(".heat-none");
   const meter = find(".meter-fill");
   const caption = find(".meter-caption");
   const projectionText = find(".projection-line");
@@ -257,6 +266,10 @@ export function createHome(context: Context, state: AppState, controller: Contro
   }
   const paintInfo = (line: HTMLElement, words: ProjectionLine | null) => {
     line.querySelector(".info-text")!.textContent = words?.text ?? "";
+    const figure = line.querySelector(".info-figure");
+    if (figure) figure.textContent = words?.figure ?? "";
+    const label = line.querySelector(".info-label");
+    if (label) label.textContent = words?.label ?? "";
     line.querySelector(".info-bubble")!.textContent = words?.tip ?? "";
     line.hidden = words === null;
     if (!words) showTip(line, false);
@@ -281,6 +294,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
   const dayNav = createDayNav(state, controller, () => visible);
   chartTitle.after(dayNav.element);
   find(".hero-unit").textContent = hero.unit;
+  find(".updated-every b").textContent = `${context.intervalSeconds}s`;
   // Each of the hero's three figures wears the colour of its line on the
   // charts, as a tick beside its label, so the two read as the same thing.
   const inkOf = (metric: Metric | null) => {
@@ -513,9 +527,12 @@ export function createHome(context: Context, state: AppState, controller: Contro
     const unit = unitLabel(heat.unit);
     heatValue.textContent = formatNumber(reading.values[heat.key], heat.decimals);
     const peak = now.peaks[heat.key];
-    heatPeak.textContent = peak == null ? "" : `Highest today ${formatNumber(peak, heat.decimals)} ${unit}`;
+    heatPeak.querySelector(".heat-peak-value")!.textContent = peak == null ? "" : `${formatNumber(peak, heat.decimals)} ${unit}`;
     heatPeak.hidden = peak == null;
     paintInfo(heatDerating, heatLine(now.today.derate_count, now.today.derate_seconds));
+    // Said outright only by a theme that gives it a line; the others leave
+    // it to the status sentence.
+    heatNone.hidden = now.today.derate_count !== 0;
   };
 
   const paintHero = () => {
@@ -543,7 +560,19 @@ export function createHome(context: Context, state: AppState, controller: Contro
       timezone: context.timezone,
     });
     paintInfo(projectionText, lines.projection);
-    peakText.textContent = lines.peak ?? "";
+    // In parts, so a theme can set the time on a line of its own. Read as
+    // one line, the words are the same: "Peak today 2,958 W at 10:47".
+    peakText.replaceChildren();
+    if (lines.peakParts) {
+      const value = document.createElement("b");
+      value.textContent = lines.peakParts.value;
+      const at = document.createElement("span");
+      at.className = "peak-at";
+      const time = document.createElement("b");
+      time.textContent = lines.peakParts.at;
+      at.append("at ", time);
+      peakText.append("Peak today ", value, " ", at);
+    }
     peakText.hidden = lines.peak === null;
     paintVerdict();
     paintHeat();

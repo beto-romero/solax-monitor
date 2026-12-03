@@ -16,6 +16,7 @@ test("the hero card's lines come from today's figures", () => {
   );
   expect(lines.projection?.text).toBe("≈ 15.0 kWh by end of day");
   expect(lines.peak).toBe("Peak today 3,447 W at 10:41");
+  expect(lines.peakParts).toEqual({ value: "3,447 W", at: "10:41" });
 });
 
 test("no peak yet hides the peak line", () => {

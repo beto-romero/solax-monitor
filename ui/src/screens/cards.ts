@@ -31,6 +31,16 @@ function statRow(metric: Metric): HTMLElement {
     note.className = "note";
     note.textContent = metric.note;
     label.appendChild(note);
+    // The same note behind an info button, for a theme that keeps every row
+    // to one line. The bubble opens on hover or focus, CSS only.
+    const tip = document.createElement("span");
+    tip.className = "note-tip";
+    tip.innerHTML =
+      '<button type="button" class="info-button" aria-label="About this reading">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>' +
+      '</button><span class="info-bubble" role="tooltip"></span>';
+    tip.querySelector(".info-bubble")!.textContent = metric.note;
+    label.appendChild(tip);
   }
   const unit = metric.unit ? '<span class="unit">' + unitLabel(metric.unit) + "</span>" : "";
   const reading = document.createElement("span");
