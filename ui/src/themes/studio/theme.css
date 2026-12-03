@@ -35,11 +35,12 @@
 }
 :root[data-theme="studio-dark"] {
   color-scheme: dark;
-  --night: #111111; --surface: #1a1a1a; --well: #262626; --hairline: #353535;
-  --card-edge: #2a2a2a; --outline: #5c5c5c;
+  /* A soft charcoal rather than black: the page, then cards a step lighter. */
+  --night: #1c1c1c; --surface: #232323; --well: #2e2e2e; --hairline: #3a3a3a;
+  --card-edge: #303030; --outline: #5c5c5c;
   --text: #f2f2f2; --muted: #a3a3a3; --faint: #8a8a8a;
   --alert: #ff6b6f; --heat-text: #fd9f68; --violet: #a66dff;
-  --pill: #f2f2f2; --pill-text: #111111; --on-pill: #111111; --pill-scheme: light;
+  --pill: #f2f2f2; --pill-text: #1c1c1c; --on-pill: #1c1c1c; --pill-scheme: light;
   /* A black shadow vanishes on this page, so the figures get a faint, wide
      glow instead: felt more than seen, never a halo. */
   --figure-shadow: 0 0 12px rgb(255 255 255 / 0.08);
@@ -152,12 +153,12 @@
 [data-theme^="studio"] .card-head h2 strong { font-weight: 700; }
 [data-theme^="studio"] .day-nav button,
 [data-theme^="studio"] .day-nav input[type="date"] { height: 28px; border: 0; border-radius: 999px; background: var(--pill); color: var(--on-pill); color-scheme: var(--pill-scheme); font-size: 13px; }
-[data-theme^="studio"] .day-nav :is(.day-prev, .day-next) { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; font-size: 0; }
-[data-theme^="studio"] .day-nav :is(.day-prev, .day-next)::before {
+[data-theme^="studio"] .day-nav :is(.day-prev, .day-next, .period-prev, .period-next) { display: inline-flex; align-items: center; justify-content: center; width: 28px; padding: 0; font-size: 0; }
+[data-theme^="studio"] .day-nav :is(.day-prev, .day-next, .period-prev, .period-next)::before {
   content: ""; width: 16px; height: 16px; background: currentColor;
   mask: url("./icons/arrow-left.svg") center / 16px no-repeat;
 }
-[data-theme^="studio"] .day-nav .day-next::before { mask-image: url("./icons/arrow-right.svg"); }
+[data-theme^="studio"] .day-nav :is(.day-next, .period-next)::before { mask-image: url("./icons/arrow-right.svg"); }
 /* The calendar icon at the left of the date. The browser's own picker
    button is stretched invisibly over it, so the icon opens the picker. */
 [data-theme^="studio"] .day-nav input[type="date"] {

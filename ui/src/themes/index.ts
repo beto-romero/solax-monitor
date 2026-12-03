@@ -277,9 +277,9 @@ const STUDIO_DARK: Theme = {
     text: "#f2f2f2",
     muted: "#a3a3a3",
     faint: "#6b6b6b",
-    hairline: "#353535",
-    gridline: "#1a1a1a",
-    surface: "#1a1a1a",
+    hairline: "#3a3a3a",
+    gridline: "#232323",
+    surface: "#232323",
   },
   load: () => import("./studio"),
 };
