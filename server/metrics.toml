@@ -179,7 +179,7 @@ note = "Constant on this unit"
 
 [[inverter]]
 key = "secondary_temperature"
-label = "Second temperature"
+label = "Second temp."
 unit = "C"
 index = 24
 chart = "temperature"
