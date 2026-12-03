@@ -310,6 +310,21 @@ function chosenTheme(): Theme {
  * drawn on a canvas starts out in the new one. */
 export const theme = chosenTheme();
 
+/** Remembers a theme and loads the page again in it. False when storage is
+ * blocked, since a theme cannot outlive the reload it needs without it. */
+export function switchTheme(id: string): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, id);
+    const address = new URL(location.href);
+    address.searchParams.delete("theme");
+    history.replaceState(null, "", address);
+    location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The picker in the top bar. */
 export function createThemePicker(): HTMLElement {
   const label = document.createElement("label");
@@ -331,16 +346,7 @@ export function createThemePicker(): HTMLElement {
       location.href = select.value.slice("page:".length);
       return;
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, select.value);
-      const address = new URL(location.href);
-      address.searchParams.delete("theme");
-      history.replaceState(null, "", address);
-      location.reload();
-    } catch {
-      // Without storage a theme cannot outlive the reload it needs.
-      select.value = theme.id;
-    }
+    if (!switchTheme(select.value)) select.value = theme.id;
   });
   label.append(name, select);
   return label;

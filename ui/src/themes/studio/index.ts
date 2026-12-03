@@ -1,5 +1,6 @@
 import "../shared.css";
 import "./theme.css";
+import { switchTheme, theme } from "..";
 
 /**
  * Studio: Beto's light design for Home. Labels read in capitals with their
@@ -19,6 +20,7 @@ export function mount(home: HTMLElement): void {
   };
   for (const label of home.querySelectorAll(".gauge-label, .hero-extra .label, .section-title")) boldFirst(label);
   boldFirst(document.getElementById("system-title"));
+  topbarControls();
   const title = home.querySelector(".chart-title");
   boldFirst(title);
   if (title) new MutationObserver(() => boldFirst(title)).observe(title, { childList: true });
@@ -32,4 +34,46 @@ export function mount(home: HTMLElement): void {
   };
   outline();
   for (const legend of home.querySelectorAll(".legend")) new MutationObserver(outline).observe(legend, { childList: true });
+}
+
+const SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 4h.01M20 12h.01M12 20h.01M4 12h.01m13.647-5.657h.01m-.01 11.314h.01m-11.324 0h.01m-.01-11.314h.01"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>';
+const INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>';
+
+/**
+ * The top bar as Beto drew it: a light and dark switch and a button for the
+ * system details, at the right. The theme picker, which is for trying the
+ * other themes and not part of the design, waits in the footer meanwhile,
+ * where the system details link was.
+ */
+function topbarControls(): void {
+  const status = document.querySelector(".topbar-status");
+  if (!status) return;
+  const dark = theme.id === "studio-dark";
+
+  const mode = document.createElement("button");
+  mode.type = "button";
+  mode.className = "mode-switch";
+  mode.setAttribute("role", "switch");
+  mode.setAttribute("aria-checked", String(dark));
+  mode.setAttribute("aria-label", "Dark mode");
+  mode.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  mode.innerHTML = '<span class="mode-knob">' + (dark ? MOON : SUN) + "</span>";
+  mode.addEventListener("click", () => {
+    switchTheme(dark ? "studio" : "studio-dark");
+  });
+
+  const info = document.createElement("button");
+  info.type = "button";
+  info.className = "system-info";
+  info.setAttribute("aria-label", "System details");
+  info.title = "System details";
+  info.innerHTML = INFO;
+  info.addEventListener("click", () => (document.getElementById("system-card") as HTMLDialogElement | null)?.showModal());
+
+  status.append(mode, info);
+
+  const picker = status.querySelector(".theme-picker");
+  const details = document.getElementById("system-open");
+  if (picker && details) details.before(picker);
 }

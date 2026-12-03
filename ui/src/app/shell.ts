@@ -74,7 +74,7 @@ export function footerLine(input: FooterLineInput): string {
   });
   const updates = `Updates every ${input.intervalSeconds} s`;
   return input.demo
-    ? `${updates} · Synthetic history since ${since}`
+    ? `${updates} · Synthetic history since ${since} · ${formatBytes(input.storageBytes, input.locale)}`
     : `${updates} · Recording since ${since} · ${formatBytes(input.storageBytes, input.locale)}`;
 }
 
@@ -145,7 +145,7 @@ export function startShell(context: Context, state: AppState): void {
       footerNote.textContent = `Updates every ${context.intervalSeconds} s · No readings stored yet`;
       return;
     }
-    footerNote.textContent = footerLine({
+    const line = footerLine({
       intervalSeconds: context.intervalSeconds,
       earliest: now.earliest,
       storageBytes: now.storage_bytes,
@@ -153,6 +153,11 @@ export function startShell(context: Context, state: AppState): void {
       timezone: context.timezone,
       demo: isDemo,
     });
+    // The room taken last, in a part of its own a theme can set in bold.
+    const cut = line.lastIndexOf(" · ");
+    const size = document.createElement("b");
+    size.textContent = line.slice(cut + 3);
+    footerNote.replaceChildren(line.slice(0, cut + 3), size);
   };
 
   const paintExport = () => {

@@ -55,6 +55,30 @@
 [data-theme^="studio"] .tabs a[aria-current="page"] { background: var(--pill); color: var(--on-pill); }
 [data-theme^="studio"] .pill { border-color: var(--hairline); background: transparent; }
 [data-theme^="studio"] .theme-picker select { background: transparent; color: var(--text); border-color: var(--hairline); }
+/* At the right, as in the design: the light and dark switch and the button
+   for the system details. The connection pill gives way to them; the fault
+   alert still shows when there is one. */
+[data-theme^="studio"] .topbar-status #status { display: none; }
+[data-theme^="studio"] .topbar-status { gap: 8px; }
+[data-theme^="studio"] .mode-switch {
+  position: relative; width: 44px; height: 24px; padding: 0; border: 0; border-radius: 999px;
+  background: var(--muted); cursor: pointer; transition: background-color 0.15s ease;
+}
+[data-theme^="studio"] .mode-knob {
+  position: absolute; top: 2px; left: 22px; display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--well); color: var(--muted);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+[data-theme="studio-dark"] .mode-knob { left: 2px; background: var(--night); color: var(--text); }
+[data-theme^="studio"] :is(.mode-knob, .system-info) svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme^="studio"] .system-info {
+  display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 50%; background: var(--well); color: var(--muted); box-shadow: var(--card-shadow); cursor: pointer;
+}
+[data-theme^="studio"] :is(.mode-switch, .system-info):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* The theme picker waits in the footer, in place of the system details link. */
+[data-theme^="studio"] #system-open { display: none; }
+[data-theme^="studio"] .footer .theme-picker { color: var(--text); font-size: 14px; }
 
 /* More room between the status, the charts and the cards. */
 [data-theme^="studio"] .screen[data-screen="home"] { gap: 40px; }
@@ -224,6 +248,7 @@
 [data-theme^="studio"] .footer { column-gap: 24px; }
 [data-theme^="studio"] .footer-info { display: contents; }
 [data-theme^="studio"] #footer-note { margin-right: auto; }
+[data-theme^="studio"] #footer-note b { font-weight: 700; }
 [data-theme^="studio"] .footer-action { gap: 8px; color: var(--text); font-size: 14px; }
 [data-theme^="studio"] .footer-action svg { width: 16px; height: 16px; }
 

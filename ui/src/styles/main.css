@@ -358,6 +358,7 @@ body.stale .hero-extra .value { color: var(--faint); }
    sets the charts apart shows. */
 .chart-foot { display: contents; }
 .chart-date { display: none; }
+#footer-note b { font-weight: inherit; }
 
 /* The key to the stretches marked on the power chart, each swatch the
    colour of its strip along the chart's foot. Padding, not margins: the
