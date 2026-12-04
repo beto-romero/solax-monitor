@@ -179,7 +179,8 @@
 [data-theme^="studio"] .chart-card { display: flex; flex-direction: column; gap: 16px; padding: 0; border: 0; background: none; box-shadow: none; }
 [data-theme^="studio"] .chart-part {
   display: block; min-width: 0; padding: clamp(16px, 2.4vw, 22px);
-  border: 1px solid var(--card-edge); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow);
+  /* As the bars' card on Month and Year: a firmer edge, no shadow. */
+  border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface);
 }
 /* The note and, at its right, the day the charts show. */
 [data-theme^="studio"] .chart-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
