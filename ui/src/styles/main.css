@@ -725,7 +725,7 @@ body.stale #updated { color: var(--alert); }
 /* Figures are history, so they keep full colour when the live reading goes
    stale. Units sit small beside the numbers, as in the hero. */
 .tile-value { margin: 6px 0 0; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
-.tile-value .unit { font-size: 12px; font-weight: 400; color: var(--faint); }
+.tile-value .unit { margin: 0 0.25em; font-size: 12px; font-weight: 400; color: var(--faint); }
 .tile-detail { margin: 4px 0 0; font-size: 12px; color: var(--faint); }
 /* Parts a theme may set apart: a label's strong words, a detail's second
    part, the words after a period's average. Here they read as plain text. */

@@ -138,7 +138,9 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
               if (!part.unit) return part.text;
               const unit = document.createElement("span");
               unit.className = "unit";
-              unit.textContent = part.text;
+              // The spaces around a unit become its margins, so a theme that
+              // sets it in a pill gets no blank inside the pill.
+              unit.textContent = part.text.trim();
               return unit;
             }),
           );
