@@ -301,19 +301,44 @@ export const THEMES: Theme[] = [STANDARD, STUDIO, STUDIO_DARK, COMMAND, BUREAU, 
 
 const STORAGE_KEY = "solax.theme";
 
-function chosenTheme(): Theme {
+/** Studio is the design; the other themes stay in the code for later work
+ * and open only from the address, as ?theme=bureau. */
+const CHOSEN_BY_SWITCH = [STUDIO, STUDIO_DARK];
+
+/** Light or dark as the system asks for it. */
+function systemTheme(): Theme {
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? STUDIO_DARK : STUDIO;
+}
+
+/** The mode chosen with the switch, if one was. */
+function savedTheme(): Theme | null {
   try {
-    // An address can ask for a theme without changing the one remembered.
-    const id = new URLSearchParams(location.search).get("theme") ?? localStorage.getItem(STORAGE_KEY);
-    return THEMES.find((theme) => theme.id === id) ?? STANDARD;
+    const id = localStorage.getItem(STORAGE_KEY);
+    return CHOSEN_BY_SWITCH.find((theme) => theme.id === id) ?? null;
   } catch {
-    return STANDARD;
+    return null;
   }
 }
 
-/** The theme for this visit. Changing it loads the page again, so everything
+function chosenTheme(): Theme {
+  // Outside a browser, as in the tests, the plain theme.
+  if (typeof window === "undefined") return STANDARD;
+  const asked = new URLSearchParams(location.search).get("theme");
+  return THEMES.find((theme) => theme.id === asked) ?? savedTheme() ?? systemTheme();
+}
+
+/** The theme for this visit: Studio, light or dark as the system is, until
+ * the switch picks one. Changing it loads the page again, so everything
  * drawn on a canvas starts out in the new one. */
 export const theme = chosenTheme();
+
+/** Until the switch picks a mode, the page follows the system as it changes,
+ * for example at sunset. */
+if (typeof window !== "undefined" && !new URLSearchParams(location.search).has("theme") && !savedTheme()) {
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if (!savedTheme() && systemTheme() !== theme) location.reload();
+  });
+}
 
 /** Remembers a theme and loads the page again in it. False when storage is
  * blocked, since a theme cannot outlive the reload it needs without it. */
@@ -328,31 +353,4 @@ export function switchTheme(id: string): boolean {
   } catch {
     return false;
   }
-}
-
-/** The picker in the top bar. */
-export function createThemePicker(): HTMLElement {
-  const label = document.createElement("label");
-  label.className = "theme-picker";
-  const name = document.createElement("span");
-  name.textContent = "Theme";
-  const select = document.createElement("select");
-  for (const option of THEMES) select.add(new Option(option.name, option.id, false, option === theme));
-  // On a development server the picker also leads to Mohana's original page
-  // and to the page of Home's states; neither is part of a build.
-  if (import.meta.env.DEV) {
-    const pages = document.createElement("optgroup");
-    pages.label = "Pages";
-    pages.append(new Option("Original (Mohana)", "page:/original/"), new Option("Home states", "page:/states.html"));
-    select.add(pages);
-  }
-  select.addEventListener("change", () => {
-    if (select.value.startsWith("page:")) {
-      location.href = select.value.slice("page:".length);
-      return;
-    }
-    if (!switchTheme(select.value)) select.value = theme.id;
-  });
-  label.append(name, select);
-  return label;
 }

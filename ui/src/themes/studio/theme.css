@@ -54,7 +54,6 @@
 [data-theme^="studio"] .tabs a { border-radius: 999px; color: var(--text); }
 [data-theme^="studio"] .tabs a[aria-current="page"] { background: var(--pill); color: var(--on-pill); }
 [data-theme^="studio"] .pill { border-color: var(--hairline); background: transparent; }
-[data-theme^="studio"] .theme-picker select { background: transparent; color: var(--text); border-color: var(--hairline); }
 /* At the right, as in the design: the light and dark switch and the button
    for the system details. The connection pill gives way to them; the fault
    alert still shows when there is one. */
@@ -76,9 +75,8 @@
   border: 0; border-radius: 50%; background: var(--well); color: var(--muted); box-shadow: var(--card-shadow); cursor: pointer;
 }
 [data-theme^="studio"] :is(.mode-switch, .system-info):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-/* The theme picker waits in the footer, in place of the system details link. */
+/* The info button in the top bar opens the system details. */
 [data-theme^="studio"] #system-open { display: none; }
-[data-theme^="studio"] .footer .theme-picker { color: var(--text); font-size: 14px; }
 
 /* More room between the status, the charts and the cards. */
 [data-theme^="studio"] .screen[data-screen="home"] { gap: 40px; }

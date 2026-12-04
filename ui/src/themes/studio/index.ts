@@ -42,9 +42,7 @@ const INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12
 
 /**
  * The top bar as Beto drew it: a light and dark switch and a button for the
- * system details, at the right. The theme picker, which is for trying the
- * other themes and not part of the design, waits in the footer meanwhile,
- * where the system details link was.
+ * system details, at the right.
  */
 function topbarControls(): void {
   const status = document.querySelector(".topbar-status");
@@ -72,8 +70,4 @@ function topbarControls(): void {
   info.addEventListener("click", () => (document.getElementById("system-card") as HTMLDialogElement | null)?.showModal());
 
   status.append(mode, info);
-
-  const picker = status.querySelector(".theme-picker");
-  const details = document.getElementById("system-open");
-  if (picker && details) details.before(picker);
 }

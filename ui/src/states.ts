@@ -27,7 +27,7 @@ function remember(key: string, value: string): void {
   }
 }
 
-let themeId = remembered("solax.theme", "standard");
+let themeId = remembered("solax.theme", "studio");
 let width = remembered("solax.states-width", "phone") as Width;
 if (!(width in WIDTHS)) width = "phone";
 

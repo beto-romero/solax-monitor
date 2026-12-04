@@ -11,7 +11,7 @@ import { AppState } from "./app/state";
 import { DaysIndex } from "./data/days-index";
 import { TodayTracker } from "./data/today";
 import { localDate } from "./format";
-import { createThemePicker, theme } from "./themes";
+import { theme } from "./themes";
 import { createHome } from "./screens/home";
 import { createMonth } from "./screens/month";
 import { createYear } from "./screens/year";
@@ -23,7 +23,6 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV && new URLSearchParams(location.search).get("embed") === "hero") document.documentElement.dataset.embed = "hero";
   document.documentElement.style.colorScheme = theme.scheme;
   const themeModule = await theme.load();
-  document.querySelector(".topbar-status")?.prepend(createThemePicker());
   const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
   // A private recording replays only on a development server, never in a build.
   const replay = import.meta.env.DEV && import.meta.env.VITE_REPLAY === "true" ? await (await import("./api/replay")).replayTransport() : null;

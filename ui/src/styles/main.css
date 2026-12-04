@@ -1,6 +1,10 @@
 /* Palette carried over from the Tkinter app so the two look like the same
    product. The layout does not follow it: this is a fluid grid rather than a
    fixed sidebar beside a canvas, so it folds to one column on a phone. */
+/* Studio's page colour before its styles arrive, so a light page does not
+   open black for a moment. */
+:root[data-theme="studio"] { background: #e7e7e6; }
+:root[data-theme="studio-dark"] { background: #1c1c1c; }
 :root {
   /* Room for a scrollbar always, so a page that scrolls and one that does not
      line up. */
