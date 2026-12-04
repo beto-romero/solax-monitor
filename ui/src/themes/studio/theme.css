@@ -353,8 +353,9 @@
   [data-theme^="studio"] .verdict .updated-group {
     display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin-left: 0; padding: 0;
   }
-  /* The time's dot starts where the status's words do. */
-  [data-theme^="studio"] .verdict .tick { margin-left: 28px; }
+  /* The time starts where the status's words do; its dot stays in the
+     column of the status's dot. */
+  [data-theme^="studio"] .verdict .tick { margin: 0 8px 0 4px; }
   [data-theme^="studio"] .updated-every { order: 3; margin-left: auto; }
 }
 
