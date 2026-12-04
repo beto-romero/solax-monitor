@@ -30,8 +30,13 @@ const MARKUP = `
  * above, and a detail such as the day it happened on below. */
 export interface Tile {
   label: string;
+  /** The word or words of the label a theme may set in bold. */
+  strong?: string;
   value: string;
   detail: string | null;
+  /** A second part of the detail, such as the time of a peak, which a theme
+   * may set on a line of its own at the right. */
+  aside?: string;
 }
 
 /** A number with its grouping and decimal marks, as the locale writes it. */
@@ -46,11 +51,24 @@ export function valueParts(value: string): Array<{ text: string; unit: boolean }
     .map((text) => ({ text, unit: !NUMBER.test(text) }));
 }
 
+/** A label with its strong words, the first word when none are named, in
+ * <strong>. */
+function labelParts(label: string, strong?: string): Array<string | HTMLElement> {
+  const words = strong ?? label.split(" ")[0];
+  const at = label.toLowerCase().indexOf(words.toLowerCase());
+  if (at < 0) return [label];
+  const bold = document.createElement("strong");
+  bold.textContent = label.slice(at, at + words.length);
+  return [label.slice(0, at), bold, label.slice(at + words.length)].filter((part) => part !== "");
+}
+
 export interface PeriodFrame {
   readonly title: HTMLElement;
   readonly previous: HTMLButtonElement;
   readonly next: HTMLButtonElement;
-  readonly average: HTMLElement;
+  /** The average under the total, and words after it that a theme may set
+   * apart, as in "303 days recorded". */
+  setAverage(figure: string, words?: string): void;
   readonly barsElement: HTMLElement;
   /** The period's figures, one tile each. */
   setTiles(tiles: Tile[]): void;
@@ -87,6 +105,7 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
   const empty = find(".period-empty");
   const sentence = find(".period-sentence");
   const nearest = find<HTMLButtonElement>(".period-nearest");
+  const average = find(".period-average");
   const barsElement = find(".bars");
   nearest.addEventListener("click", () => {
     if (nearest.dataset.target) goTo(nearest.dataset.target);
@@ -96,7 +115,16 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
     title: find(".period-title"),
     previous: find<HTMLButtonElement>(".period-prev"),
     next: find<HTMLButtonElement>(".period-next"),
-    average: find(".period-average"),
+    setAverage(figure, words) {
+      const bold = document.createElement("b");
+      bold.textContent = figure;
+      average.replaceChildren(bold);
+      if (words) {
+        const rest = document.createElement("span");
+        rest.textContent = words;
+        average.append(" ", rest);
+      }
+    },
     barsElement,
     setTiles(list) {
       tiles.replaceChildren(
@@ -104,7 +132,7 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
           const card = document.createElement("section");
           card.className = "card tile";
           card.innerHTML = '<p class="tile-label"></p><p class="tile-value"></p><p class="tile-detail"></p>';
-          card.querySelector(".tile-label")!.textContent = tile.label;
+          card.querySelector(".tile-label")!.append(...labelParts(tile.label, tile.strong));
           card.querySelector(".tile-value")!.append(
             ...valueParts(tile.value).map((part) => {
               if (!part.unit) return part.text;
@@ -115,7 +143,14 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
             }),
           );
           const detail = card.querySelector(".tile-detail") as HTMLElement;
-          detail.textContent = tile.detail ?? "";
+          detail.replaceChildren(
+            ...[tile.detail, tile.aside].filter((part) => part !== null && part !== undefined).map((part, index) => {
+              const span = document.createElement("span");
+              span.className = index ? "tile-aside" : "tile-main";
+              span.textContent = part;
+              return span;
+            }),
+          );
           detail.hidden = tile.detail === null;
           return card;
         }),

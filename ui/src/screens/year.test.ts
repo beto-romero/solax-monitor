@@ -29,15 +29,15 @@ test("the year's figures are tiles: its best month, its day records, then the li
   );
   expect(lines.total).toBe("227.2 kWh");
   expect(lines.tiles).toEqual([
-    { label: "Best month", value: "160.2 kWh", detail: "September" },
-    { label: "Best day", value: "19.9 kWh", detail: unbroken("26 Sept") },
-    { label: "Lowest day", value: "3.0 kWh", detail: unbroken("23 Sept") },
-    { label: "Peak power", value: "3,447 W", detail: unbroken("22 Sept") + " 12:11 pm" },
-    { label: "At the inverter's limit", value: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}, ${unbroken("1 h 59 min")}` },
-    { label: "Heat derating", value: "26 times", detail: `${unbroken("4 h 20 min")} in all, most on ${unbroken("26 Sept")}` },
-    { label: "Specific yield", value: "62 kWh/kWp", detail: "Per kWp of panels" },
-    { label: "CO2 avoided", value: "149 kg", detail: null },
-    { label: "Lifetime yield", value: "2,081.1 kWh", detail: "Since the inverter was installed" },
-    { label: "Lifetime CO2 avoided", value: "1,478 kg", detail: "Since the inverter was installed" },
+    { label: "Best month", strong: "Best", value: "160.2 kWh", detail: "September" },
+    { label: "Best day", strong: "Best", value: "19.9 kWh", detail: unbroken("26 Sept") },
+    { label: "Lowest day", strong: "Lowest", value: "3.0 kWh", detail: unbroken("23 Sept") },
+    { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm" },
+    { label: "Inverter's limit", strong: "limit", value: unbroken("5.5 h"), detail: `Most on ${unbroken("26 Sept")}`, aside: unbroken("1 h 59 min") },
+    { label: "Heat derating", strong: "Heat", value: "26 times", detail: `Most on ${unbroken("26 Sept")}`, aside: `${unbroken("4 h 20 min")} total` },
+    { label: "Specific yield", strong: "yield", value: "62 kWh", detail: "Per kWp of panels" },
+    { label: "CO2 avoided", strong: "CO2", value: "149 kg", detail: null },
+    { label: "Lifetime yield", strong: "yield", value: "2,081 kWh", detail: null },
+    { label: "Lifetime CO2", strong: "Lifetime CO2", value: "1,478 kg", detail: null },
   ]);
 });

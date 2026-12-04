@@ -32,13 +32,18 @@ export function monthLines(figures: MonthFigures, previousMonthName: string, opt
   const faultCount = figures.faultDays.length;
   const tiles: Array<Tile | null> = [
     ...recordTiles(figures, options),
-    { label: "CO2 avoided", value: `${formatNumber(figures.co2Kg, 0, options.locale)} kg`, detail: null },
-    { label: "Days recorded", value: formatNumber(figures.daysRecorded, 0, options.locale), detail: null },
-    faultCount ? { label: "Faults", value: `${faultCount} ${faultCount === 1 ? "day" : "days"}`, detail: null } : null,
+    { label: "CO2 avoided", strong: "CO2", value: `${formatNumber(figures.co2Kg, 0, options.locale)} kg`, detail: null },
+    {
+      label: "Days recorded",
+      strong: "recorded",
+      value: `${formatNumber(figures.daysRecorded, 0, options.locale)} ${figures.daysRecorded === 1 ? "day" : "days"}`,
+      detail: null,
+    },
+    faultCount ? { label: "Faults", strong: "Faults", value: `${faultCount} ${faultCount === 1 ? "day" : "days"}`, detail: null } : null,
   ];
   return {
     total: energy(figures.totalKwh),
-    average: figures.averageKwh === null ? "–" : `${energy(figures.averageKwh)}/day`,
+    average: figures.averageKwh === null ? "–" : `${energy(figures.averageKwh)} / day`,
     comparison,
     tiles: tiles.filter((tile) => tile !== null),
   };
@@ -112,7 +117,7 @@ export function createMonth(context: Context, state: AppState): Screen {
       timezone: context.timezone,
     });
     frame.setTotal(lines.total);
-    frame.average.textContent = lines.average;
+    frame.setAverage(lines.average);
     frame.setComparison(lines.comparison);
     frame.setTiles(lines.tiles);
 

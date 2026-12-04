@@ -9,13 +9,23 @@ export function dayLabel(date: string, locale = LOCALE): string {
   return new Date(date + "T00:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }).replaceAll(" ", "\u00a0");
 }
 
+/** A total time as one figure with one unit: minutes under an hour, hours
+ * to a tenth under ten, whole hours past that, where minutes no longer
+ * matter. The detail under a tile keeps the minutes where they do. */
+export function hoursFigure(seconds: number, locale?: string): string {
+  if (seconds < 3600) return formatDuration(seconds);
+  const hours = seconds / 3600;
+  return `${formatNumber(hours, hours < 10 ? 1 : 0, locale)}\u00a0h`;
+}
+
 /** Specific yield in kWh per kWp of panels, or per kW of the inverter's
- * rating when the panels' capacity is not configured. */
+ * rating when the panels' capacity is not configured. The figure carries
+ * the energy unit alone; what it is per is said under it. */
 function specificYieldTile(specificYield: NonNullable<DayRecords["specificYield"]>, options: RecordOptions): Tile {
-  const value = formatNumber(specificYield.kwhPerKw, 0, options.locale);
+  const value = `${formatNumber(specificYield.kwhPerKw, 0, options.locale)} ${options.unit}`;
   return specificYield.per === "panels"
-    ? { label: "Specific yield", value: `${value} ${options.unit}/kWp`, detail: "Per kWp of panels" }
-    : { label: "Specific yield", value: `${value} ${options.unit}/kW`, detail: "Per kW of inverter rating" };
+    ? { label: "Specific yield", strong: "yield", value, detail: "Per kWp of panels" }
+    : { label: "Specific yield", strong: "yield", value, detail: "Per kW of inverter rating" };
 }
 
 /** The tiles a month and a year share, in the order shown. A record with
@@ -25,26 +35,34 @@ export function recordTiles(records: DayRecords, options: RecordOptions): Tile[]
   const day = (date: string) => dayLabel(date, options.locale);
   const { best, lowest, peak, limitSeconds, mostAtLimit, derateCount, derateSeconds, mostDerated, specificYield } = records;
   const tiles: Array<Tile | null> = [
-    best && { label: "Best day", value: energy(best.kwh), detail: day(best.date) },
-    lowest && { label: "Lowest day", value: energy(lowest.kwh), detail: day(lowest.date) },
+    best && { label: "Best day", strong: "Best", value: energy(best.kwh), detail: day(best.date) },
+    lowest && { label: "Lowest day", strong: "Lowest", value: energy(lowest.kwh), detail: day(lowest.date) },
     peak && {
       label: "Peak power",
+      strong: "Peak",
       value: `${formatNumber(peak.watts, 0, options.locale)} ${options.heroUnit}`,
-      detail: day(peak.date) + (peak.at === null ? "" : " " + timeOfDay(peak.at, options.timezone, options.locale)),
+      detail: day(peak.date),
+      ...(peak.at === null ? {} : { aside: timeOfDay(peak.at, options.timezone, options.locale) }),
     },
     limitSeconds === null
       ? null
       : {
-          label: "At the inverter's limit",
-          value: formatDuration(limitSeconds),
-          detail: mostAtLimit && mostAtLimit.seconds > 0 ? `Most on ${day(mostAtLimit.date)}, ${formatDuration(mostAtLimit.seconds)}` : null,
+          label: "Inverter's limit",
+          strong: "limit",
+          value: hoursFigure(limitSeconds, options.locale),
+          ...(mostAtLimit && mostAtLimit.seconds > 0
+            ? { detail: `Most on ${day(mostAtLimit.date)}`, aside: formatDuration(mostAtLimit.seconds) }
+            : { detail: null }),
         },
     derateCount === null
       ? null
       : {
           label: "Heat derating",
+          strong: "Heat",
           value: `${derateCount} ${derateCount === 1 ? "time" : "times"}`,
-          detail: mostDerated ? `${formatDuration(derateSeconds ?? 0)} in all, most on ${day(mostDerated.date)}` : null,
+          ...(mostDerated
+            ? { detail: `Most on ${day(mostDerated.date)}`, aside: `${formatDuration(derateSeconds ?? 0)} total` }
+            : { detail: null }),
         },
     specificYield === null ? null : specificYieldTile(specificYield, options),
   ];

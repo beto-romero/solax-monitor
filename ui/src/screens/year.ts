@@ -10,20 +10,19 @@ import type { Screen } from "./screen";
 
 export interface YearLines { total: string; tiles: Tile[] }
 
-/** Lifetime figures come from the inverter's own counter, which predates
- * this server's history, so they say so. */
-const SINCE_INSTALLED = "Since the inverter was installed";
-
 export function yearLines(figures: YearFigures, options: RecordOptions): YearLines {
   const energy = (value: number) => `${formatNumber(value, options.decimals, options.locale)} ${options.unit}`;
   const mass = (value: number) => `${formatNumber(value, 0, options.locale)} kg`;
   const { bestMonth, lifetimeKwh, lifetimeCo2Kg } = figures;
   const tiles: Array<Tile | null> = [
-    bestMonth && { label: "Best month", value: energy(bestMonth.totalKwh), detail: monthName(bestMonth.month, options.locale) },
+    bestMonth && { label: "Best month", strong: "Best", value: energy(bestMonth.totalKwh), detail: monthName(bestMonth.month, options.locale) },
     ...recordTiles(figures, options),
-    { label: "CO2 avoided", value: mass(figures.co2Kg), detail: null },
-    lifetimeKwh === null ? null : { label: "Lifetime yield", value: energy(lifetimeKwh), detail: SINCE_INSTALLED },
-    lifetimeCo2Kg === null ? null : { label: "Lifetime CO2 avoided", value: mass(lifetimeCo2Kg), detail: SINCE_INSTALLED },
+    { label: "CO2 avoided", strong: "CO2", value: mass(figures.co2Kg), detail: null },
+    // Lifetime figures come from the inverter's own counter, which predates
+    // this server's history. Whole kilowatt hours: the total runs long, and a
+    // tenth means nothing at that size.
+    lifetimeKwh === null ? null : { label: "Lifetime yield", strong: "yield", value: `${formatNumber(lifetimeKwh, 0, options.locale)} ${options.unit}`, detail: null },
+    lifetimeCo2Kg === null ? null : { label: "Lifetime CO2", strong: "Lifetime CO2", value: mass(lifetimeCo2Kg), detail: null },
   ];
   return { total: energy(figures.totalKwh), tiles: tiles.filter((tile) => tile !== null) };
 }
@@ -90,7 +89,7 @@ export function createYear(context: Context, state: AppState): Screen {
     });
     frame.setTotal(lines.total);
     const dayCount = figuresOfYear.months.reduce((total, month) => total + month.daysRecorded, 0);
-    frame.average.textContent = dayCount.toLocaleString(LOCALE) + (dayCount === 1 ? " day recorded" : " days recorded");
+    frame.setAverage(dayCount.toLocaleString(LOCALE), dayCount === 1 ? "day recorded" : "days recorded");
     frame.setComparison(null);
     frame.setTiles(lines.tiles);
 

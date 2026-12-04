@@ -24,6 +24,9 @@ export interface ChartInk {
   /** Time labels alone under the plot: no tick marks over them and no date
    * under the first, for a theme whose day picker already names the day. */
   bareTimeAxis?: boolean;
+  /** Month and Year bars as rounded columns filled from one colour at the
+   * floor of the chart to another at its top, over dashed lines. */
+  columns?: { from: string; to: string };
 }
 
 /** What a theme adds to the page beyond its styles. */
@@ -269,6 +272,8 @@ const STUDIO: Theme = {
     fontFamily: 'Nunito, "Avenir Next", "Segoe UI", system-ui, sans-serif',
     crosses: true,
     bareTimeAxis: true,
+    // The limit bar's sweep, sun to sky.
+    columns: { from: "#f5d85e", to: "#8dd7ff" },
   },
   load: () => import("./studio"),
 };

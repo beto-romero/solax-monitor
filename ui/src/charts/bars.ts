@@ -1,7 +1,7 @@
 import uPlot from "uplot";
 import { formatNumber } from "../format";
 import { axisSize } from "./day-chart";
-import { axisFont, axisTextSize, colour, FAINT, HAIRLINE, pixelRatio, SUN } from "./theme";
+import { axisFont, axisTextSize, colour, COLUMNS, FAINT, HAIRLINE, pixelRatio, SUN } from "./theme";
 
 const ALERT = "#ff5f7e";
 
@@ -97,8 +97,8 @@ export class BarChart {
           {
             stroke: FAINT,
             font: axisFont(textSize),
-            grid: { stroke: HAIRLINE, width: 1 },
-            ticks: { stroke: HAIRLINE },
+            grid: { stroke: HAIRLINE, width: 1, ...(COLUMNS ? { dash: [4 * pixelRatio(), 4 * pixelRatio()] } : {}) },
+            ticks: { stroke: HAIRLINE, ...(COLUMNS ? { show: false } : {}) },
             values: (_plot, ticks) => ticks.map((tick) => formatNumber(tick, 0) + " " + options.unit),
             size: axisSize,
           },
@@ -108,9 +108,22 @@ export class BarChart {
           {
             label: options.unit,
             stroke: SUN,
-            fill: colour(SUN, 0.85),
+            // A theme's columns run from one colour at the floor to another
+            // at the top of the chart, so a taller bar reaches further into
+            // the second.
+            fill: COLUMNS
+              ? ((columns) => (chart: uPlot) => {
+                  // The legend asks for its key's colour before the plot has
+                  // a size; the key gets its sweep from the theme's styles.
+                  if (!Number.isFinite(chart.bbox?.height)) return columns.from;
+                  const gradient = chart.ctx.createLinearGradient(0, chart.bbox.top + chart.bbox.height, 0, chart.bbox.top);
+                  gradient.addColorStop(0, columns.from);
+                  gradient.addColorStop(1, columns.to);
+                  return gradient;
+                })(COLUMNS)
+              : colour(SUN, 0.85),
             width: 0,
-            paths: uPlot.paths.bars!({ size: [BAR_SHARE, WIDEST_BAR] }),
+            paths: uPlot.paths.bars!({ size: [BAR_SHARE, WIDEST_BAR], ...(COLUMNS ? { radius: [0.5, 0.5] as [number, number] } : {}) }),
             points: { show: false },
             value: (_plot, value) => formatNumber(value, options.decimals),
           },

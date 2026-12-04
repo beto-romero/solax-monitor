@@ -262,8 +262,56 @@
   background: url("./icons/cpu-white.svg") center / 15px no-repeat, var(--violet);
 }
 
-/* Month and Year keep their layout, in the same ink. */
-[data-theme^="studio"] .tile-value { font-weight: 500; }
+/* Month and Year, as designed: the summary on the page with the total in
+   large type, its average and comparison at the right under it, then a rule;
+   the figures in cards two by two; the bars in a card beside them. */
+[data-theme^="studio"] .period-title { min-width: 0; font-size: 14px; font-weight: 700; }
+[data-theme^="studio"] .period-head .day-nav { gap: 24px; }
+[data-theme^="studio"] .period-body { padding-bottom: 12px; border-bottom: 1px solid var(--hairline); }
+[data-theme^="studio"] .period-caption { margin: 24px 0 0; font-size: 16px; font-weight: 700; color: var(--text); text-transform: uppercase; }
+[data-theme^="studio"] .period-body .hero-number { margin: 16px 0 4px; }
+[data-theme^="studio"] .period-sum { font-size: clamp(44px, 4.4vw, 64px); font-weight: 500; letter-spacing: 0; color: var(--text); text-shadow: var(--figure-shadow); }
+[data-theme^="studio"] :is(.period-average, .period-comparison) { margin: 0; font-size: 13px; line-height: 18px; text-align: right; text-transform: uppercase; }
+/* The average keeps its unit as written; only the words after it are capitals. */
+[data-theme^="studio"] .period-average { color: var(--text); text-transform: none; }
+[data-theme^="studio"] .period-average span { text-transform: uppercase; }
+[data-theme^="studio"] .period-average b { font-weight: 700; }
+[data-theme^="studio"] .period-average span { display: block; color: var(--muted); }
+[data-theme^="studio"] .period-comparison { color: var(--muted); }
+
+/* The cards: each title on one line, the word that names it in bold; the
+   figure with its unit in a pill at the right; a rule, then the detail,
+   whose second part, when there is one, takes its own line at the right.
+   Cards in a row share a height. */
+[data-theme^="studio"] .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+[data-theme^="studio"] .tile {
+  display: flex; flex-direction: column; gap: 8px; padding: 16px; container-type: inline-size;
+  border: 1px solid var(--card-edge); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow);
+}
+[data-theme^="studio"] .tile-label { overflow: hidden; font-size: 14px; color: var(--text); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+[data-theme^="studio"] .tile-label strong { font-weight: 700; }
+/* The figure shrinks with a narrow card rather than pushing its pill out. */
+[data-theme^="studio"] .tile-value {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin: 0;
+  font-size: min(36px, 19cqi); font-weight: 500; line-height: 1.2; letter-spacing: 0; color: var(--text); white-space: nowrap;
+}
+[data-theme^="studio"] .tile-value .unit {
+  flex: none; display: inline-flex; align-items: center; height: 28px; margin-top: 4px; padding: 0 10px; border-radius: 999px;
+  background: var(--pill); color: var(--on-pill); font-size: 13px; font-weight: 500; line-height: 1;
+}
+[data-theme^="studio"] .tile-detail { margin: 0; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 12px; line-height: 1; color: var(--muted); text-wrap: wrap; }
+[data-theme^="studio"] .tile-detail span { display: block; }
+[data-theme^="studio"] .tile-aside { margin-top: 4px; text-align: right; }
+[data-theme^="studio"] .tile-aside::before { content: none; }
+
+/* The bars' readout: grey, the names in bold, the key a round dot in the
+   bars' own sweep. */
+[data-theme^="studio"] .bars .u-legend { font-size: 14px; color: var(--muted); }
+[data-theme^="studio"] .bars .u-legend th { font-weight: 700; }
+[data-theme^="studio"] .bars .u-legend .u-series + .u-series .u-marker {
+  width: 12px; height: 12px; border: 0 !important; border-radius: 50%;
+  background: linear-gradient(0deg, var(--meter-from), var(--meter-to)) !important;
+}
 
 @media (max-width: 899px) {
   [data-theme^="studio"] .tabs { background: var(--night); }

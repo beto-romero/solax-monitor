@@ -17,6 +17,7 @@ export const SURFACE = ink.surface;
 export const CROSSES = ink.crosses;
 export const CROSS = ink.cross;
 export const BARE_TIME_AXIS = ink.bareTimeAxis ?? false;
+export const COLUMNS = ink.columns ?? null;
 
 // A series wears its section's colour, so solar reads yellow and grid teal on
 // every chart. A second series from the same section on one chart takes a
