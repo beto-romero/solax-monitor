@@ -179,8 +179,9 @@
 [data-theme^="studio"] .chart-card { display: flex; flex-direction: column; gap: 16px; padding: 0; border: 0; background: none; box-shadow: none; }
 [data-theme^="studio"] .chart-part {
   display: block; min-width: 0; padding: clamp(16px, 2.4vw, 22px);
-  /* As the bars' card on Month and Year: a firmer edge, no shadow. */
-  border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface);
+  /* As the bars' card on Month and Year: a firmer edge, and the cards'
+     light shadow. */
+  border: 1px solid var(--hairline); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow);
 }
 /* The note and, at its right, the day the charts show. */
 [data-theme^="studio"] .chart-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -402,3 +403,5 @@
   }
   [data-theme^="studio"] :is(button, .tabs a):active { transform: none; }
 }
+/* The bars' card: a firmer edge than the figures' cards, and their shadow. */
+[data-theme^="studio"] .bars-card { box-shadow: var(--card-shadow); }
