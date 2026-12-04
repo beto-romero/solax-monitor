@@ -9,13 +9,13 @@ export function dayLabel(date: string, locale = LOCALE): string {
   return new Date(date + "T00:00:00Z").toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" }).replaceAll(" ", "\u00a0");
 }
 
-/** A total time as one figure with one unit: minutes under an hour, hours
- * to a tenth under ten, whole hours past that, where minutes no longer
- * matter. The detail under a tile keeps the minutes where they do. */
-export function hoursFigure(seconds: number, locale?: string): string {
-  if (seconds < 3600) return formatDuration(seconds);
-  const hours = seconds / 3600;
-  return `${formatNumber(hours, hours < 10 ? 1 : 0, locale)}\u00a0h`;
+/** A total time as one figure with one unit: minutes under an hour, whole
+ * hours past that. Exact, with its minutes, when that is not. */
+export function hoursFigure(seconds: number, locale?: string): { value: string; exact?: string } {
+  if (seconds < 3600) return { value: formatDuration(seconds) };
+  const value = `${formatNumber(Math.round(seconds / 3600), 0, locale)}\u00a0h`;
+  const exact = formatDuration(seconds);
+  return exact === value ? { value } : { value, exact };
 }
 
 /** Specific yield in kWh per kWp of panels, or per kW of the inverter's
@@ -42,14 +42,14 @@ export function recordTiles(records: DayRecords, options: RecordOptions): Tile[]
       strong: "Peak",
       value: `${formatNumber(peak.watts, 0, options.locale)} ${options.heroUnit}`,
       detail: day(peak.date),
-      ...(peak.at === null ? {} : { aside: timeOfDay(peak.at, options.timezone, options.locale) }),
+      ...(peak.at === null ? {} : { aside: timeOfDay(peak.at, options.timezone, options.locale), besideDetail: true }),
     },
     limitSeconds === null
       ? null
       : {
           label: "Inverter's limit",
           strong: "limit",
-          value: hoursFigure(limitSeconds, options.locale),
+          ...hoursFigure(limitSeconds, options.locale),
           ...(mostAtLimit && mostAtLimit.seconds > 0
             ? { detail: `Most on ${day(mostAtLimit.date)}`, aside: formatDuration(mostAtLimit.seconds) }
             : { detail: null }),

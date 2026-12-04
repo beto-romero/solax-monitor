@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { valueParts } from "./period";
+import { thousands, valueParts } from "./period";
 
 test("a tile's value sets its numbers apart from the words around them", () => {
   expect(valueParts("2,081.1 kWh")).toEqual([
@@ -13,4 +13,9 @@ test("a tile's value sets its numbers apart from the words around them", () => {
     { text: " min", unit: true },
   ]);
   expect(valueParts("30")).toEqual([{ text: "30", unit: false }]);
+});
+
+test("a long number shortens to thousands, a short one does not", () => {
+  expect(thousands("2,511")).toBe("2.5k");
+  expect(thousands("618.2")).toBeNull();
 });

@@ -1,4 +1,5 @@
 import { barsHeight } from "../charts/sizing";
+import { formatNumber, LOCALE } from "../format";
 
 const MARKUP = `
   <section class="card hero summary-card loading">
@@ -34,9 +35,14 @@ export interface Tile {
   strong?: string;
   value: string;
   detail: string | null;
+  /** The exact figure when the value is rounded, shown on hover. */
+  exact?: string;
   /** A second part of the detail, such as the time of a peak, which a theme
    * may set on a line of its own at the right. */
   aside?: string;
+  /** The aside sits on the detail's own line, at the right, as a time does
+   * beside its day. */
+  besideDetail?: boolean;
 }
 
 /** A number with its grouping and decimal marks, as the locale writes it. */
@@ -60,6 +66,72 @@ function labelParts(label: string, strong?: string): Array<string | HTMLElement>
   const bold = document.createElement("strong");
   bold.textContent = label.slice(at, at + words.length);
   return [label.slice(0, at), bold, label.slice(at + words.length)].filter((part) => part !== "");
+}
+
+/** A tile's value: its numbers as text, each unit in a span of its own. */
+function paintValue(element: HTMLElement, value: string): void {
+  element.replaceChildren(
+    ...valueParts(value).map((part) => {
+      if (!part.unit) return part.text;
+      const unit = document.createElement("span");
+      unit.className = "unit";
+      // The spaces around a unit become its margins, so a theme that sets it
+      // in a pill gets no blank inside the pill.
+      unit.textContent = part.text.trim();
+      return unit;
+    }),
+  );
+}
+
+/** The exact figure, for a value shown rounded or shortened, in a bubble on
+ * hover or focus. */
+function showExact(element: HTMLElement, exact: string): void {
+  element.dataset.exact = exact;
+  element.tabIndex = 0;
+  element.setAttribute("aria-label", exact);
+}
+
+/** A number of a thousand or more in thousands, to a tenth: "2,511" reads
+ * "2.5k". Null for a smaller one, which needs no shortening. */
+export function thousands(number: string, locale = LOCALE): string | null {
+  const value = Number(number.replace(/[,\u00a0\u202f]/g, ""));
+  if (!Number.isFinite(value) || Math.abs(value) < 1000) return null;
+  return formatNumber(value / 1000, 1, locale) + "k";
+}
+
+/** A value too wide for its card beside its unit is shortened to thousands,
+ * with the exact figure on hover; one still too wide is set smaller. */
+function fitValues(tiles: HTMLElement): void {
+  for (const value of tiles.querySelectorAll<HTMLElement>(".tile-value")) {
+    if (value.scrollWidth <= value.clientWidth + 1) continue;
+    const full = value.dataset.full ?? "";
+    const parts = valueParts(full);
+    const short = parts.length && !parts[0].unit ? thousands(parts[0].text) : null;
+    if (short) {
+      value.dataset.shortened = short + full.slice(parts[0].text.length);
+      paintValue(value, value.dataset.shortened);
+      if (!value.dataset.exact) showExact(value, full);
+    }
+  }
+  // A figure still too wide sets every figure smaller, so the cards keep
+  // one size between them.
+  const values = [...tiles.querySelectorAll<HTMLElement>(".tile-value")];
+  if (!values.some((value) => value.scrollWidth > value.clientWidth + 1)) return;
+  for (const value of values) value.classList.add("tight");
+  // Smaller, a shortened figure may fit whole again.
+  for (const value of values) {
+    if (!value.dataset.shortened) continue;
+    paintValue(value, value.dataset.full ?? "");
+    if (value.scrollWidth > value.clientWidth + 1) paintValue(value, value.dataset.shortened);
+    else {
+      delete value.dataset.shortened;
+      if (value.dataset.exact === value.dataset.full) {
+        delete value.dataset.exact;
+        value.removeAttribute("tabindex");
+        value.removeAttribute("aria-label");
+      }
+    }
+  }
 }
 
 export interface PeriodFrame {
@@ -133,17 +205,10 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
           card.className = "card tile";
           card.innerHTML = '<p class="tile-label"></p><p class="tile-value"></p><p class="tile-detail"></p>';
           card.querySelector(".tile-label")!.append(...labelParts(tile.label, tile.strong));
-          card.querySelector(".tile-value")!.append(
-            ...valueParts(tile.value).map((part) => {
-              if (!part.unit) return part.text;
-              const unit = document.createElement("span");
-              unit.className = "unit";
-              // The spaces around a unit become its margins, so a theme that
-              // sets it in a pill gets no blank inside the pill.
-              unit.textContent = part.text.trim();
-              return unit;
-            }),
-          );
+          const value = card.querySelector(".tile-value") as HTMLElement;
+          paintValue(value, tile.value);
+          value.dataset.full = tile.value;
+          if (tile.exact) showExact(value, tile.exact);
           const detail = card.querySelector(".tile-detail") as HTMLElement;
           detail.replaceChildren(
             ...[tile.detail, tile.aside].filter((part) => part !== null && part !== undefined).map((part, index) => {
@@ -154,9 +219,11 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
             }),
           );
           detail.hidden = tile.detail === null;
+          detail.classList.toggle("side-by-side", tile.besideDetail === true);
           return card;
         }),
       );
+      fitValues(tiles);
     },
     setTotal(text) {
       const split = text.lastIndexOf(" ");

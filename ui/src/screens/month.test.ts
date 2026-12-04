@@ -27,8 +27,8 @@ test("each figure is a tile led by its value, with its detail underneath", () =>
   expect(monthLines(september, "August", options).tiles).toEqual([
     { label: "Best day", strong: "Best", value: "17.9 kWh", detail: unbroken("14 Sept") },
     { label: "Lowest day", strong: "Lowest", value: "4.2 kWh", detail: unbroken("3 Sept") },
-    { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm" },
-    { label: "Inverter's limit", strong: "limit", value: unbroken("5.5 h"), detail: `Most on ${unbroken("26 Sept")}`, aside: unbroken("1 h 59 min") },
+    { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm", besideDetail: true },
+    { label: "Inverter's limit", strong: "limit", value: unbroken("6 h"), exact: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}`, aside: unbroken("1 h 59 min") },
     { label: "Heat derating", strong: "Heat", value: "26 times", detail: `Most on ${unbroken("26 Sept")}`, aside: `${unbroken("4 h 20 min")} total` },
     { label: "Specific yield", strong: "yield", value: "104 kWh", detail: "Per kW of inverter rating" },
     { label: "CO2 avoided", strong: "CO2", value: "222 kg", detail: null },
@@ -70,8 +70,8 @@ test("a month without readings says so and offers the nearest month that has som
   });
 });
 
-test("a total time is one figure in one unit: minutes, then tenths of an hour, then whole hours", () => {
-  expect(hoursFigure(35 * 60, "en-GB")).toBe(unbroken("35 min"));
-  expect(hoursFigure(2 * 3600 + 35 * 60, "en-GB")).toBe(unbroken("2.6 h"));
-  expect(hoursFigure(409 * 3600 + 10 * 60, "en-GB")).toBe(unbroken("409 h"));
+test("a total time is one figure in one unit, exact on hover when rounded", () => {
+  expect(hoursFigure(35 * 60, "en-GB")).toEqual({ value: unbroken("35 min") });
+  expect(hoursFigure(2 * 3600 + 35 * 60, "en-GB")).toEqual({ value: unbroken("3 h"), exact: unbroken("2 h 35 min") });
+  expect(hoursFigure(37 * 3600, "en-GB")).toEqual({ value: unbroken("37 h") });
 });

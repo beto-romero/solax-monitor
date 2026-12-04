@@ -52,19 +52,23 @@ async function start(): Promise<void> {
   });
 
   const remembered: Partial<Record<Tab, string>> = {};
-  const scrollPositions: Partial<Record<Tab, number>> = {};
+  // Each screen comes back where it was left, except that Month and Year
+  // share one place: their summaries match, so moving between them leaves
+  // the page still rather than jumping.
+  const scrollPositions: Partial<Record<string, number>> = {};
+  const scrollKey = (tab: Tab) => (tab === "month" || tab === "year" ? "period" : tab);
   let current: Route | null = null;
   const route = () => {
     const next = parseRoute(location.hash);
     if (current) {
-      scrollPositions[current.tab] = window.scrollY;
+      scrollPositions[scrollKey(current.tab)] = window.scrollY;
       screens[current.tab].hide();
     }
     current = next;
     remembered[next.tab] = location.hash || "#/";
     paintTabs(document.getElementById("tabs") as HTMLElement, next, state.today.today, remembered);
     screens[next.tab].show(next.param);
-    window.scrollTo(0, scrollPositions[next.tab] ?? 0);
+    window.scrollTo(0, scrollPositions[scrollKey(next.tab)] ?? 0);
   };
   window.addEventListener("hashchange", route);
   route();

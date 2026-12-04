@@ -293,20 +293,26 @@
 }
 [data-theme^="studio"] .tile-label { overflow: hidden; font-size: 13px; color: var(--text); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
 [data-theme^="studio"] .tile-label strong { font-weight: 700; }
-/* The card's text on Home's scale: 13px titles, 12px details, the figure
-   up to 32px, shrinking with a narrow card rather than pushing its pill out. */
+/* The card's text: 13px titles, 11px details and units, the figure at 32px.
+   A figure too wide for its card is shortened (see fitValues), and only when
+   even that does not fit, shrinks with the card. */
 [data-theme^="studio"] .tile-value {
   display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0;
-  font-size: min(32px, 23cqi); font-weight: 500; line-height: 1.2; letter-spacing: 0; color: var(--text); white-space: nowrap;
+  font-size: 32px; font-weight: 500; line-height: 1.2; letter-spacing: 0; color: var(--text); white-space: nowrap;
 }
+[data-theme^="studio"] .tile-value.tight { font-size: min(32px, 23cqi); }
+[data-theme^="studio"] .tile-value[data-exact]::after { font-family: inherit; }
 [data-theme^="studio"] .tile-value .unit {
-  flex: none; display: inline-flex; align-items: center; height: 24px; margin: 0; padding: 0 9px; border-radius: 999px;
-  background: var(--pill); color: var(--on-pill); font-size: 12px; font-weight: 600; line-height: 1;
+  flex: none; display: inline-flex; align-items: center; height: 24px; margin: 0; padding: 0 8px; border-radius: 999px;
+  background: var(--pill); color: var(--on-pill); font-size: 11px; font-weight: 600; line-height: 1;
 }
-[data-theme^="studio"] .tile-detail { margin: 0; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 12px; line-height: 1; color: var(--muted); text-wrap: wrap; }
+[data-theme^="studio"] .tile-detail { margin: 0; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 11px; line-height: 1; color: var(--muted); text-wrap: wrap; }
 [data-theme^="studio"] .tile-detail span { display: block; }
 [data-theme^="studio"] .tile-aside { margin-top: 4px; text-align: right; }
 [data-theme^="studio"] .tile-aside::before { content: none; }
+/* A day and its time share one line: the day at the left, the time at the right. */
+[data-theme^="studio"] .tile-detail.side-by-side { display: flex; justify-content: space-between; gap: 8px; }
+[data-theme^="studio"] .tile-detail.side-by-side .tile-aside { margin-top: 0; }
 
 /* The bars' readout: grey, the names in bold, the key a round dot in the
    bars' own sweep, yellow below and sky above, each colour held long enough

@@ -2,6 +2,9 @@
    product. The layout does not follow it: this is a fluid grid rather than a
    fixed sidebar beside a canvas, so it folds to one column on a phone. */
 :root {
+  /* Room for a scrollbar always, so a page that scrolls and one that does not
+     line up. */
+  scrollbar-gutter: stable;
   --night: #000000;
   --surface: #0e0e0e;
   --well: #060606;
@@ -731,6 +734,17 @@ body.stale #updated { color: var(--alert); }
    part, the words after a period's average. Here they read as plain text. */
 .tile-label strong, .period-average b { font-weight: inherit; }
 .tile-aside::before { content: ", "; }
+/* A value shown rounded or shortened gives its exact figure on hover or
+   focus, in a bubble as the info buttons' are. */
+.tile-value[data-exact] { position: relative; cursor: default; }
+.tile-value[data-exact]:is(:hover, :focus-visible)::after {
+  content: attr(data-exact); position: absolute; left: 0; top: calc(100% + 6px); z-index: 5;
+  width: max-content; padding: 6px 10px; border: 1px solid var(--hairline); border-radius: 8px;
+  background: var(--tip, var(--surface)); color: var(--text);
+  font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; text-shadow: none;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+}
+.tile-value[data-exact]:focus-visible { outline: none; }
 
 /* On a computer the page takes the whole width of the window. A period's
    summary and tiles stack down the left, as Home's hero and cards do, and
