@@ -348,11 +348,14 @@
   [data-theme^="studio"] .tabs a[aria-current="page"]::before { content: none; }
   [data-theme^="studio"] .page { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
   /* The time and how often it updates share one line under the status. */
-  [data-theme^="studio"] .verdict { flex-wrap: wrap; row-gap: 12px; }
+  [data-theme^="studio"] .verdict { flex-wrap: wrap; row-gap: 20px; }
   [data-theme^="studio"] .verdict-words { flex: 1; }
   [data-theme^="studio"] .verdict .updated-group {
-    display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin-left: 0; padding-top: 0;
+    display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin-left: 0; padding: 0;
   }
+  /* The time starts where the status's words do; its dot stays in the
+     column of the status's dot. */
+  [data-theme^="studio"] .verdict .tick { margin: 0 8px 0 4px; }
   [data-theme^="studio"] .updated-every { order: 3; margin-left: auto; }
 }
 
