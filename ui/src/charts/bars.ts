@@ -35,21 +35,56 @@ export class BarChart {
   private drawnKey = "";
   private width = 0;
   private height = 0;
+  private growing = 0;
+  /** While the bars grow, the top of the scale their full heights set. */
+  private heldTop: number | null = null;
 
   constructor(private readonly element: HTMLElement, private readonly options: BarOptions) {
   }
 
   /** Draws the bars, unless they are exactly what is already drawn: a
    * screen repaints on every reading, while a bar moves far less often. */
-  setData(labels: number[], values: Array<number | null>, outline: Outline | null, markers: number[]): void {
+  setData(labels: number[], values: Array<number | null>, outline: Outline | null, markers: number[], grow = false): void {
     const key = JSON.stringify([labels, values, outline, markers]);
-    if (this.plot && key === this.drawnKey) return;
+    if (this.plot && key === this.drawnKey && !grow) return;
     this.drawnKey = key;
     this.outline = outline;
     this.markers = markers;
+    this.stopGrowing();
     const data: uPlot.AlignedData = [labels, values];
     if (!this.plot || this.plot.data[0].length !== labels.length) this.build(data);
     else this.plot.setData(data);
+    if (grow) this.grow(labels, values);
+  }
+
+  private stopGrowing(): void {
+    if (this.growing && typeof cancelAnimationFrame === "function") cancelAnimationFrame(this.growing);
+    this.growing = 0;
+    this.heldTop = null;
+  }
+
+  /** The bars rise from the floor to their height, as a new period
+   * arrives. The scale is set by the full heights first and kept, so each
+   * bar grows toward where it ends. None when the system asks for less
+   * motion. */
+  private grow(labels: number[], values: Array<number | null>): void {
+    const plot = this.plot;
+    if (!plot || typeof requestAnimationFrame !== "function" || typeof matchMedia !== "function" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const duration = 600;
+    const highest = Math.max(0, ...values.map((value) => value ?? 0));
+    this.heldTop = Math.max(highest, this.outline?.high ?? 0, 1) * 1.08;
+    // From the floor, before the full heights are ever painted.
+    plot.setData([labels, values.map((value) => (value === null ? null : 0))]);
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      // Decelerating, as the cards do (ease-out quart).
+      const share = 1 - Math.pow(1 - t, 4);
+      plot.setData([labels, values.map((value) => (value === null ? null : value * share))]);
+      if (t < 1) this.growing = requestAnimationFrame(frame);
+      else this.heldTop = null;
+    };
+    this.growing = requestAnimationFrame(frame);
   }
 
   resize(width: number, height: number): void {
@@ -60,6 +95,7 @@ export class BarChart {
   }
 
   destroy(): void {
+    this.stopGrowing();
     this.plot?.destroy();
     this.plot = null;
   }
@@ -81,7 +117,7 @@ export class BarChart {
         cursor: { drag: { x: false, y: false, setScale: false }, points: { show: false }, y: false },
         scales: {
           x: { time: false, range: (_plot, min, max) => [min - 0.5, max + 0.5] },
-          y: { range: (_plot, _min, max) => [0, Math.max(max ?? 0, this.outline?.high ?? 0, 1) * 1.08] },
+          y: { range: (_plot, _min, max) => [0, this.heldTop ?? Math.max(max ?? 0, this.outline?.high ?? 0, 1) * 1.08] },
         },
         axes: [
           {

@@ -659,8 +659,9 @@ export function createHome(context: Context, state: AppState, controller: Contro
     const isToday = state.isToday();
     dayNav.paint();
     chartCard.classList.toggle("historical", !isToday);
-    const title = pane ? pane.title : "Power";
-    chartTitle.textContent = isToday ? title + " today" : title;
+    // The title stays the same from day to day; the day picker beside it
+    // says which day it is.
+    chartTitle.textContent = pane ? pane.title : "Power";
     // The day under the second chart, for a theme that sets it in a card
     // away from the day picker: "30 Oct 2026".
     chartDate.textContent = new Date(state.selectedDate + "T12:00:00Z").toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

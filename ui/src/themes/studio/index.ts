@@ -9,7 +9,7 @@ import { switchTheme, theme } from "..";
  */
 export function mount(home: HTMLElement): void {
   // The first word in bold, the rest regular. A title the page rewrites,
-  // such as "Power today", is set again each time it changes.
+  // such as "Power", is set again each time it changes.
   const boldFirst = (element: Element | null) => {
     if (!element || element.querySelector("strong")) return;
     const text = element.textContent ?? "";

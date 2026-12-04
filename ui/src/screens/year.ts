@@ -52,6 +52,8 @@ export function createYear(context: Context, state: AppState): Screen {
   const yieldMetric = context.dailyYield;
   let year = state.today.today.slice(0, 4);
   let visible = false;
+  // The bars grow when a year is first drawn, not on each reading.
+  let grownYear = "";
   let months: string[] = [];
   const bars = new BarChart(frame.barsElement, {
     slotName: "Month",
@@ -105,7 +107,8 @@ export function createYear(context: Context, state: AppState): Screen {
     months = figuresOfYear.months.map((month) => month.month);
     const totals = figuresOfYear.months.map((month) => (month.daysRecorded ? month.totalKwh : null));
     bars.resize(Math.max(280, frame.barsElement.clientWidth || 640), frame.barsHeight());
-    bars.setData(months.map((_, index) => index + 1), totals, null, []);
+    bars.setData(months.map((_, index) => index + 1), totals, null, [], grownYear !== year);
+    grownYear = year;
   };
 
   state.subscribe(() => {
@@ -129,6 +132,7 @@ export function createYear(context: Context, state: AppState): Screen {
     },
     hide() {
       visible = false;
+      grownYear = "";
       element.hidden = true;
     },
   };

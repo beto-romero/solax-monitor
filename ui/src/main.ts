@@ -42,7 +42,6 @@ async function start(): Promise<void> {
   for (const screen of Object.values(screens)) container.appendChild(screen.element);
   themeModule.mount?.(screens.home.element, context, state);
   startShell(context, state);
-  if (replay) (document.getElementById("subtitle") as HTMLElement).textContent = "Recorded readings · earlier days synthetic";
 
   // A month's bar or a page check picks the day Home shows with this event.
   window.addEventListener("solax:select-day", (event) => {

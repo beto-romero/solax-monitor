@@ -78,6 +78,8 @@ export function createMonth(context: Context, state: AppState): Screen {
   let month = monthOf(state.today.today);
   let visible = false;
   let days: string[] = [];
+  // The bars grow when a month is first drawn, not on each reading.
+  let grownMonth = "";
   const bars = new BarChart(frame.barsElement, {
     slotName: "Day",
     labelOf: (label) => String(label),
@@ -141,7 +143,8 @@ export function createMonth(context: Context, state: AppState): Screen {
       todayIndex >= 0 && projection?.state === "on_pace" ? { index: todayIndex, low: projection.low_kwh, high: projection.high_kwh } : null;
     const faults = rows.filter((row) => row.fault_readings > 0).map((row) => days.indexOf(row.date));
     bars.resize(Math.max(280, frame.barsElement.clientWidth || 640), frame.barsHeight());
-    bars.setData(days.map((_, index) => index + 1), yields, outline, faults);
+    bars.setData(days.map((_, index) => index + 1), yields, outline, faults, grownMonth !== month);
+    grownMonth = month;
   };
 
   state.subscribe(() => {
@@ -165,6 +168,7 @@ export function createMonth(context: Context, state: AppState): Screen {
     },
     hide() {
       visible = false;
+      grownMonth = "";
       element.hidden = true;
     },
   };

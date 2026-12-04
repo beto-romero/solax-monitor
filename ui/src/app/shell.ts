@@ -95,9 +95,6 @@ export function startShell(context: Context, state: AppState): void {
   const exportText = byId("export-text");
 
   const isDemo = document.documentElement.dataset.demo === "true";
-  if (isDemo) {
-    byId("subtitle").textContent = "Synthetic telemetry · browser-local time";
-  }
 
   const paintStatus = () => {
     // Until the present has been asked for, the pill keeps saying Connecting.
