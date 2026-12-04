@@ -336,9 +336,24 @@
   [data-theme^="studio"] .mode-knob svg { width: 16px; height: 16px; }
   [data-theme^="studio"] .system-info { width: 28px; height: 28px; }
   [data-theme^="studio"] .system-info svg { width: 16px; height: 16px; }
-  [data-theme^="studio"] .tabs { background: var(--night); }
-  [data-theme^="studio"] .tabs a[aria-current="page"] { background: none; color: var(--text); }
-  [data-theme^="studio"] .tabs a { border-radius: 0; color: var(--muted); }
+  /* The tabs as on a computer, pills with the chosen one black, in a bar
+     that floats at the bottom, within the thumb's reach. */
+  [data-theme^="studio"] .tabs {
+    left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom));
+    height: auto; padding: 4px; gap: 4px; border: 1px solid var(--card-edge); border-radius: 999px;
+    background: var(--well); box-shadow: 0 4px 16px rgb(0 0 0 / 0.12), var(--card-shadow);
+  }
+  [data-theme^="studio"] .tabs a { flex-direction: row; gap: 6px; font-size: 13px; border-radius: 999px; color: var(--text); }
+  [data-theme^="studio"] .tabs a[aria-current="page"] { background: var(--pill); color: var(--on-pill); }
+  [data-theme^="studio"] .tabs a[aria-current="page"]::before { content: none; }
+  [data-theme^="studio"] .page { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  /* The time and how often it updates share one line under the status. */
+  [data-theme^="studio"] .verdict { flex-wrap: wrap; row-gap: 12px; }
+  [data-theme^="studio"] .verdict-words { flex: 1; }
+  [data-theme^="studio"] .verdict .updated-group {
+    display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin-left: 0; padding-top: 0;
+  }
+  [data-theme^="studio"] .updated-every { order: 3; margin-left: auto; }
 }
 
 /* Studio sets many parts to grid or flex; a part the page hides must still
