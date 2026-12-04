@@ -66,8 +66,10 @@
 [data-theme^="studio"] .mode-knob {
   position: absolute; top: 2px; left: 22px; display: flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; border-radius: 50%; background: var(--well); color: var(--muted);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 200ms var(--ease-out);
 }
+[data-theme^="studio"] .mode-switch.flipping .mode-knob { transform: translateX(calc(-1 * var(--knob-travel, 20px))); }
+[data-theme="studio-dark"] .mode-switch.flipping .mode-knob { transform: translateX(var(--knob-travel, 20px)); }
 [data-theme="studio-dark"] .mode-knob { left: 2px; background: var(--night); color: var(--text); }
 [data-theme^="studio"] :is(.mode-knob, .system-info) svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 [data-theme^="studio"] .system-info {
@@ -330,7 +332,7 @@
 
 @media (max-width: 899px) {
   /* A finger needs a bigger target than a pointer. */
-  [data-theme^="studio"] .mode-switch { width: 52px; height: 28px; }
+  [data-theme^="studio"] .mode-switch { width: 52px; height: 28px; --knob-travel: 24px; }
   [data-theme^="studio"] .mode-knob { left: 26px; width: 24px; height: 24px; }
   [data-theme="studio-dark"] .mode-knob { left: 2px; }
   [data-theme^="studio"] .mode-knob svg { width: 16px; height: 16px; }
@@ -362,3 +364,41 @@
 /* Studio sets many parts to grid or flex; a part the page hides must still
    hide (an empty month once kept the previous month's cards). */
 [data-theme^="studio"] [hidden] { display: none !important; }
+
+/* Motion: calm by default. Things move only when something changes: a
+   screen or a period arriving, a status changing, a press. Each motion is
+   short and decelerates; none plays when the system asks for less. */
+[data-theme^="studio"] { --ease-out: cubic-bezier(0.25, 1, 0.5, 1); }
+@keyframes studio-fade { from { opacity: 0; } }
+@keyframes studio-rise { from { opacity: 0; transform: translateY(8px); } }
+/* A screen fades in, part after part, when it is opened. Only opacity, so
+   nothing measured while it arrives is off. */
+[data-theme^="studio"] .screen > * { animation: studio-fade 360ms var(--ease-out) both; }
+[data-theme^="studio"] .screen > :nth-child(2) { animation-delay: 50ms; }
+[data-theme^="studio"] .screen > :nth-child(3) { animation-delay: 100ms; }
+[data-theme^="studio"] .screen > :nth-child(n + 4) { animation-delay: 150ms; }
+/* A new month or year: its cards rise into place one after another. */
+[data-theme^="studio"] .tiles.arrive > .tile { animation: studio-rise 420ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 30ms + 80ms); }
+/* A new status: its words arrive again and its dot rings once. */
+[data-theme^="studio"] .verdict.changed .verdict-words { animation: studio-rise 420ms var(--ease-out) both; }
+[data-theme^="studio"] .verdict.changed .verdict-mark { --pulse: currentColor; animation: pulse 1.2s ease-out 1; }
+[data-theme^="studio"] .verdict[data-tone="good"] .verdict-mark { color: var(--good); }
+[data-theme^="studio"] .verdict[data-tone="fault"] .verdict-mark { color: var(--alert); }
+[data-theme^="studio"] .verdict[data-tone="heat"] .verdict-mark { color: var(--ember); }
+[data-theme^="studio"] .verdict[data-tone="watch"] .verdict-mark { color: var(--sun); }
+/* The meter settles into its new width. */
+[data-theme^="studio"] .meter-fill { transition: width 600ms var(--ease-out), background-color 300ms ease; }
+/* Presses answer at once: a small give under the finger, colours easing. */
+[data-theme^="studio"] :is(button, .tabs a) { transition: background-color 160ms ease, color 160ms ease, transform 120ms var(--ease-out); }
+[data-theme^="studio"] :is(button:not(:disabled), .tabs a):active { transform: scale(0.96); }
+[data-theme^="studio"] .tabs a:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+/* The exact figure's bubble fades in rather than blinking on. */
+[data-theme^="studio"] .tile-value[data-exact]:is(:hover, :focus-visible)::after { animation: studio-fade 150ms ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme^="studio"] *, [data-theme^="studio"] ::before, [data-theme^="studio"] ::after {
+    animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-theme^="studio"] :is(button, .tabs a):active { transform: none; }
+}

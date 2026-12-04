@@ -572,7 +572,15 @@ export function createHome(context: Context, state: AppState, controller: Contro
       faultReadingsToday: now.today.fault_readings,
       faultLabels: (reading.health.fault?.codes ?? []).map((entry) => entry.label),
     });
+    // A change of status is marked once, by the dot and the words arriving
+    // again; a reading that changes nothing moves nothing.
+    const changed = verdictBox.dataset.tone !== "idle" && (verdictBox.dataset.tone !== verdict.tone || verdictTitle.textContent !== verdict.title);
     verdictBox.dataset.tone = verdict.tone;
+    if (changed) {
+      verdictBox.classList.remove("changed");
+      void verdictBox.offsetWidth;
+      verdictBox.classList.add("changed");
+    }
     // A theme may take its mood from the verdict, so it is told page-wide.
     document.documentElement.dataset.tone = verdict.tone;
     verdictTitle.textContent = verdict.title;

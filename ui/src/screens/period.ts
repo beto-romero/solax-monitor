@@ -194,6 +194,9 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
   const nearest = find<HTMLButtonElement>(".period-nearest");
   const average = find(".period-average");
   const barsElement = find(".bars");
+  // The cards arrive one after another when the period changes, not when a
+  // reading or a resize paints the same period again.
+  let shownPeriod = "";
   nearest.addEventListener("click", () => {
     if (nearest.dataset.target) goTo(nearest.dataset.target);
   });
@@ -238,6 +241,14 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
           return card;
         }),
       );
+      list.forEach((_, index) => (tiles.children[index] as HTMLElement).style.setProperty("--i", String(index)));
+      const period = screen.querySelector(".period-title")?.textContent ?? "";
+      if (period !== shownPeriod) {
+        shownPeriod = period;
+        tiles.classList.remove("arrive");
+        void tiles.offsetWidth;
+        tiles.classList.add("arrive");
+      }
       fitValues(tiles);
       // Measured against the fallback lettering, the figures are measured
       // again once the theme's own has loaded.

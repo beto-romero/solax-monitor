@@ -59,6 +59,14 @@ function topbarControls(): void {
   mode.innerHTML = '<span class="mode-knob">' + (dark ? MOON : SUN) + "</span>";
   mode.addEventListener("click", () => {
     const next = dark ? "studio" : "studio-dark";
+    // The knob slides across before the page changes mode, unless the
+    // system asks for less motion.
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    mode.classList.add("flipping");
+    mode.setAttribute("aria-checked", String(!dark));
+    setTimeout(() => flip(next), still ? 0 : 200);
+  });
+  const flip = (next: string) => {
     // Where the browser keeps nothing, as in a private window, the mode
     // still changes, through the address, for this visit.
     if (!switchTheme(next)) {
@@ -66,7 +74,7 @@ function topbarControls(): void {
       address.searchParams.set("theme", next);
       location.href = address.href;
     }
-  });
+  };
 
   const info = document.createElement("button");
   info.type = "button";
