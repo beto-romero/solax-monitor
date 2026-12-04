@@ -261,7 +261,7 @@ const STUDIO: Theme = {
     spare: "#9747ff",
     heat: "#fd9f68",
     text: "#000000",
-    muted: "#737373",
+    muted: "#6b6b6b",
     faint: "#a3a3a3",
     hairline: "#c7c7c7",
     // Lines a touch lighter than the card, under darker crosses.
@@ -314,7 +314,11 @@ function systemTheme(): Theme {
 function savedTheme(): Theme | null {
   try {
     const id = localStorage.getItem(STORAGE_KEY);
-    return CHOSEN_BY_SWITCH.find((theme) => theme.id === id) ?? null;
+    const saved = CHOSEN_BY_SWITCH.find((theme) => theme.id === id) ?? null;
+    // A theme left from the old picker is forgotten, so the page follows
+    // the system.
+    if (id !== null && !saved) localStorage.removeItem(STORAGE_KEY);
+    return saved;
   } catch {
     return null;
   }

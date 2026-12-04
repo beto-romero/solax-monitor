@@ -19,7 +19,7 @@
   --night: #e7e7e6; --surface: #ececec; --well: #f8f8f8; --hairline: #c7c7c7;
   --card-edge: #d9d9d9; --outline: #999999;
   /* Ink. */
-  --text: #000000; --muted: #737373; --faint: #8a8a8a;
+  --text: #000000; --muted: #6b6b6b; --faint: #8a8a8a;
   /* The figures' and the plant's colours. */
   --sun: #f5c515; --mains: #48bfff; --ember: #fd9f68; --alert: #e5484d; --good: #64d970;
   --caution: #f5c515; --heat-text: #c4561a;

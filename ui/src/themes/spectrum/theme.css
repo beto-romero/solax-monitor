@@ -31,8 +31,7 @@
 [data-theme="spectrum"]:is([data-tone="heat"], [data-tone="fault"]) .meter-fill { background: var(--tone); }
 [data-theme="spectrum"] .section-title::before { width: 8px; height: 8px; border-radius: 50%; }
 [data-theme="spectrum"] .stat .reading .live { font-weight: 600; }
-[data-theme="spectrum"] :is(.chart-tab, .day-nav button, .day-nav input, .theme-picker select) { border: 0; border-radius: 999px; }
-[data-theme="spectrum"] .theme-picker select { background: #fff; }
+[data-theme="spectrum"] :is(.chart-tab, .day-nav button, .day-nav input) { border: 0; border-radius: 999px; }
 [data-theme="spectrum"] .chart-tab[aria-pressed="true"] { background: #141416; color: #fff; }
 [data-theme="spectrum"] .chart-tip { box-shadow: 0 8px 24px rgb(20 20 22 / 0.14); }
 [data-theme="spectrum"] .tile-value { font-weight: 500; }

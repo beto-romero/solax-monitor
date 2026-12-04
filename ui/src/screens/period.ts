@@ -84,23 +84,39 @@ function paintValue(element: HTMLElement, value: string): void {
 }
 
 /** The exact figure, for a value shown rounded or shortened, in a bubble on
- * hover or focus. */
-function showExact(element: HTMLElement, exact: string): void {
+ * hover or focus. A screen reader hears both, as "6 h, exactly 5 h 30 min":
+ * the element reads as one figure with its label. */
+function showExact(element: HTMLElement, shown: string, exact: string): void {
   element.dataset.exact = exact;
   element.tabIndex = 0;
-  element.setAttribute("aria-label", exact);
+  element.setAttribute("role", "img");
+  element.setAttribute("aria-label", `${shown.replaceAll("\u00a0", " ")}, exactly ${exact.replaceAll("\u00a0", " ")}`);
+}
+
+function forgetExact(element: HTMLElement): void {
+  delete element.dataset.exact;
+  for (const name of ["tabindex", "role", "aria-label"]) element.removeAttribute(name);
+}
+
+/** A number as the locale writes it, read back. */
+function readNumber(number: string, locale: string): number {
+  const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
+  const group = parts.find((part) => part.type === "group")?.value ?? ",";
+  const decimal = parts.find((part) => part.type === "decimal")?.value ?? ".";
+  return Number(number.replaceAll(group, "").replace(/[\u00a0\u202f]/g, "").replace(decimal, "."));
 }
 
 /** A number of a thousand or more in thousands, to a tenth: "2,511" reads
  * "2.5k". Null for a smaller one, which needs no shortening. */
 export function thousands(number: string, locale = LOCALE): string | null {
-  const value = Number(number.replace(/[,\u00a0\u202f]/g, ""));
+  const value = readNumber(number, locale);
   if (!Number.isFinite(value) || Math.abs(value) < 1000) return null;
   return formatNumber(value / 1000, 1, locale) + "k";
 }
 
 /** A value too wide for its card beside its unit is shortened to thousands,
- * with the exact figure on hover; one still too wide is set smaller. */
+ * with the exact figure on hover; one still too wide is set smaller. It
+ * measures, so the tiles must be on screen: a screen paints only once shown. */
 function fitValues(tiles: HTMLElement): void {
   for (const value of tiles.querySelectorAll<HTMLElement>(".tile-value")) {
     if (value.scrollWidth <= value.clientWidth + 1) continue;
@@ -110,7 +126,7 @@ function fitValues(tiles: HTMLElement): void {
     if (short) {
       value.dataset.shortened = short + full.slice(parts[0].text.length);
       paintValue(value, value.dataset.shortened);
-      if (!value.dataset.exact) showExact(value, full);
+      if (!value.dataset.exact) showExact(value, value.dataset.shortened, full);
     }
   }
   // A figure still too wide sets every figure smaller, so the cards keep
@@ -125,11 +141,7 @@ function fitValues(tiles: HTMLElement): void {
     if (value.scrollWidth > value.clientWidth + 1) paintValue(value, value.dataset.shortened);
     else {
       delete value.dataset.shortened;
-      if (value.dataset.exact === value.dataset.full) {
-        delete value.dataset.exact;
-        value.removeAttribute("tabindex");
-        value.removeAttribute("aria-label");
-      }
+      if (value.dataset.exact === value.dataset.full) forgetExact(value);
     }
   }
 }
@@ -208,7 +220,7 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
           const value = card.querySelector(".tile-value") as HTMLElement;
           paintValue(value, tile.value);
           value.dataset.full = tile.value;
-          if (tile.exact) showExact(value, tile.exact);
+          if (tile.exact) showExact(value, tile.value, tile.exact);
           const detail = card.querySelector(".tile-detail") as HTMLElement;
           detail.replaceChildren(
             ...[tile.detail, tile.aside].filter((part) => part !== null && part !== undefined).map((part, index) => {
@@ -224,6 +236,13 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
         }),
       );
       fitValues(tiles);
+      // Measured against the fallback lettering, the figures are measured
+      // again once the theme's own has loaded.
+      if (document.fonts && document.fonts.status !== "loaded") {
+        void document.fonts.ready.then(() => {
+          if (tiles.isConnected) this.setTiles(list);
+        });
+      }
     },
     setTotal(text) {
       const split = text.lastIndexOf(" ");

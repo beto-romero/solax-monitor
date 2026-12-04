@@ -58,7 +58,14 @@ function topbarControls(): void {
   mode.title = dark ? "Switch to light mode" : "Switch to dark mode";
   mode.innerHTML = '<span class="mode-knob">' + (dark ? MOON : SUN) + "</span>";
   mode.addEventListener("click", () => {
-    switchTheme(dark ? "studio" : "studio-dark");
+    const next = dark ? "studio" : "studio-dark";
+    // Where the browser keeps nothing, as in a private window, the mode
+    // still changes, through the address, for this visit.
+    if (!switchTheme(next)) {
+      const address = new URL(location.href);
+      address.searchParams.set("theme", next);
+      location.href = address.href;
+    }
   });
 
   const info = document.createElement("button");

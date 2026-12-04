@@ -23,8 +23,6 @@
 [data-theme="terminal"] .tabs a[aria-current="page"] { background: #000; color: #fff; }
 [data-theme="terminal"] .tabs a[aria-current="page"]::first-letter { color: #ffff55; }
 [data-theme="terminal"] .tabs a:focus-visible { outline: 2px solid #0000aa; }
-[data-theme="terminal"] .theme-picker { color: #000; }
-[data-theme="terminal"] .theme-picker span { color: #000; }
 [data-theme="terminal"] .topbar-status .pill { background: #000; border: 0; }
 
 /* Frames. */
@@ -89,7 +87,7 @@
 [data-theme="terminal"] .stat .reading { font-weight: 400; }
 
 /* Controls. */
-[data-theme="terminal"] :is(.chart-tab, .day-nav button, .day-nav input, .theme-picker select) { border-color: var(--hairline); background: #000; color: var(--text); }
+[data-theme="terminal"] :is(.chart-tab, .day-nav button, .day-nav input) { border-color: var(--hairline); background: #000; color: var(--text); }
 [data-theme="terminal"] .chart-tab[aria-pressed="true"] { background: #b8b8b8; color: #000; border-color: #b8b8b8; }
 [data-theme="terminal"] .companion-head { border-top: 1px dashed var(--hairline); }
 [data-theme="terminal"] .tile-value { font-weight: 400; }

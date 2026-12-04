@@ -52,9 +52,9 @@
 [data-theme="bridge"] .sections .card:nth-child(2) { --rail: var(--mains); }
 [data-theme="bridge"] .sections .card:nth-child(3) { --rail: var(--ember); }
 [data-theme="bridge"] .card-head h2 { font-size: 24px; font-weight: 500; }
-[data-theme="bridge"] :is(.chart-tab, .day-nav button, .day-nav input, .theme-picker select) { border: 0; border-radius: 14px; font-size: 15px; background: var(--well); color: var(--text); }
+[data-theme="bridge"] :is(.chart-tab, .day-nav button, .day-nav input) { border: 0; border-radius: 14px; font-size: 15px; background: var(--well); color: var(--text); }
 [data-theme="bridge"] .chart-tab[aria-pressed="true"] { background: var(--sky); color: #000; }
-[data-theme="bridge"] :is(.legend, .footer, .theme-picker, .chart-tip) { font-size: 15px; }
+[data-theme="bridge"] :is(.legend, .footer, .chart-tip) { font-size: 15px; }
 [data-theme="bridge"] .tile { padding-left: 40px; }
 [data-theme="bridge"] .tile-value { font-size: 34px; font-weight: 500; }
 [data-theme="bridge"] .tile-label { font-size: 15px; }

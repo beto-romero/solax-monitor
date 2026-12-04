@@ -27,7 +27,7 @@ function remember(key: string, value: string): void {
   }
 }
 
-let themeId = remembered("solax.theme", "studio");
+let themeId = remembered("solax.states-theme", "studio");
 let width = remembered("solax.states-width", "phone") as Width;
 if (!(width in WIDTHS)) width = "phone";
 
@@ -70,7 +70,7 @@ function render(): void {
 
 picker.addEventListener("change", () => {
   themeId = picker.value;
-  remember("solax.theme", themeId);
+  remember("solax.states-theme", themeId);
   render();
 });
 for (const button of widthButtons) {

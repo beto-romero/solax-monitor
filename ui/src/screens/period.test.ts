@@ -18,4 +18,7 @@ test("a tile's value sets its numbers apart from the words around them", () => {
 test("a long number shortens to thousands, a short one does not", () => {
   expect(thousands("2,511")).toBe("2.5k");
   expect(thousands("618.2")).toBeNull();
+  // Read as the locale writes it: a comma there is the decimal mark.
+  expect(thousands("2.511,4", "de-DE")).toBe("2,5k");
+  expect(thousands("618,2", "de-DE")).toBeNull();
 });

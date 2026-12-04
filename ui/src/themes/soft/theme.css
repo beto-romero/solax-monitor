@@ -35,7 +35,7 @@
 [data-theme="soft"] .gauge-power.dialled .meter-caption { margin-top: 18px; }
 [data-theme="soft"] .gauge-power.dialled .gauge-label { margin-bottom: 14px; }
 [data-theme="soft"] :is(.gauge .hero-extra .value, .gauge-value) { font-weight: 600; }
-[data-theme="soft"] :is(.chart-tab, .day-nav button, .day-nav input, .theme-picker select) { border: 0; border-radius: 12px; background: linear-gradient(135deg, #eef2f4, #dbe3e7); color: var(--text); box-shadow: 2px 3px 7px rgb(120 140 150 / 0.38), -2px -2px 5px rgb(255 255 255 / 0.8); }
+[data-theme="soft"] :is(.chart-tab, .day-nav button, .day-nav input) { border: 0; border-radius: 12px; background: linear-gradient(135deg, #eef2f4, #dbe3e7); color: var(--text); box-shadow: 2px 3px 7px rgb(120 140 150 / 0.38), -2px -2px 5px rgb(255 255 255 / 0.8); }
 [data-theme="soft"] .chart-tab[aria-pressed="true"] { background: #d9e1e5; box-shadow: var(--pressed); color: var(--text); font-weight: 600; }
 [data-theme="soft"] :is(#chart, #companion-chart, .bars) { margin-inline: 0; border-radius: 18px; padding: 6px 0; box-sizing: border-box; box-shadow: var(--pressed); overflow: hidden; }
 [data-theme="soft"] .stat { border-top-color: #c9d3d8; }
