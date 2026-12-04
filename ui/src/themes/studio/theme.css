@@ -304,12 +304,15 @@
 [data-theme^="studio"] .tile-aside { margin-top: 4px; text-align: right; }
 [data-theme^="studio"] .tile-aside::before { content: none; }
 
-/* The bars' readout: grey, the names in bold, the key a round sun-yellow dot. */
+/* The bars' readout: grey, the names in bold, the key a round dot in the
+   bars' own sweep, yellow below and sky above, each colour held long enough
+   to read at this size before they meet. */
 [data-theme^="studio"] .bars .u-legend { font-size: 14px; color: var(--muted); }
 [data-theme^="studio"] .bars .u-legend th { font-weight: 700; }
 [data-theme^="studio"] .bars .u-legend .u-series + .u-series .u-marker {
   width: 12px; height: 12px; border: 0 !important; border-radius: 50%;
-  background: var(--sun) !important;
+  background: linear-gradient(to top, var(--meter-from) 25%, var(--meter-to) 75%) !important;
+  box-shadow: var(--figure-shadow);
 }
 
 @media (max-width: 899px) {
