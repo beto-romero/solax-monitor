@@ -30,16 +30,26 @@ export function monthLines(figures: MonthFigures, previousMonthName: string, opt
         : `${percent}% ${figures.comparedWithPrevious > 0 ? "more" : "less"} per day than ${previousMonthName}`;
   }
   const faultCount = figures.faultDays.length;
+  const records = recordTiles(figures, options);
+  // The month's story first: its best and worst days, then what held it
+  // back, side by side as their details run two lines; the reference
+  // figures last, set quieter.
   const tiles: Array<Tile | null> = [
-    ...recordTiles(figures, options),
-    { label: "CO2 avoided", strong: "CO2", value: `${formatNumber(figures.co2Kg, 0, options.locale)} kg`, detail: null },
+    records.best,
+    records.lowest,
+    records.limit,
+    records.heat,
+    records.peak,
+    faultCount ? { label: "Faults", strong: "Faults", value: `${faultCount} ${faultCount === 1 ? "day" : "days"}`, detail: null } : null,
+    records.specific,
+    { label: "CO\u2082 avoided", strong: "CO\u2082", value: `${formatNumber(figures.co2Kg, 0, options.locale)} kg`, detail: null, quiet: true },
     {
       label: "Days recorded",
       strong: "recorded",
       value: `${formatNumber(figures.daysRecorded, 0, options.locale)} ${figures.daysRecorded === 1 ? "day" : "days"}`,
       detail: null,
+      quiet: true,
     },
-    faultCount ? { label: "Faults", strong: "Faults", value: `${faultCount} ${faultCount === 1 ? "day" : "days"}`, detail: null } : null,
   ];
   return {
     total: energy(figures.totalKwh),

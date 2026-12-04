@@ -24,27 +24,36 @@ export function hoursFigure(seconds: number, locale?: string): { value: string; 
 function specificYieldTile(specificYield: NonNullable<DayRecords["specificYield"]>, options: RecordOptions): Tile {
   const value = `${formatNumber(specificYield.kwhPerKw, 0, options.locale)} ${options.unit}`;
   return specificYield.per === "panels"
-    ? { label: "Specific yield", strong: "yield", value, detail: "Per kWp of panels" }
-    : { label: "Specific yield", strong: "yield", value, detail: "Per kW of inverter rating" };
+    ? { label: "Specific yield", strong: "yield", value, detail: "Per kWp of panels", quiet: true }
+    : { label: "Specific yield", strong: "yield", value, detail: "Per kW of inverter rating", quiet: true };
 }
 
-/** The tiles a month and a year share, in the order shown. A record with
- * nothing to show is left out. */
-export function recordTiles(records: DayRecords, options: RecordOptions): Tile[] {
+/** The tiles a month and a year share, by name, for each to set in its own
+ * order. A record with nothing to show is null. */
+export interface RecordTiles {
+  best: Tile | null;
+  lowest: Tile | null;
+  peak: Tile | null;
+  limit: Tile | null;
+  heat: Tile | null;
+  specific: Tile | null;
+}
+
+export function recordTiles(records: DayRecords, options: RecordOptions): RecordTiles {
   const energy = (value: number) => `${formatNumber(value, options.decimals, options.locale)} ${options.unit}`;
   const day = (date: string) => dayLabel(date, options.locale);
   const { best, lowest, peak, limitSeconds, mostAtLimit, derateCount, derateSeconds, mostDerated, specificYield } = records;
-  const tiles: Array<Tile | null> = [
-    best && { label: "Best day", strong: "Best", value: energy(best.kwh), detail: day(best.date) },
-    lowest && { label: "Lowest day", strong: "Lowest", value: energy(lowest.kwh), detail: day(lowest.date) },
-    peak && {
+  return {
+    best: best && { label: "Best day", strong: "Best", value: energy(best.kwh), detail: day(best.date) },
+    lowest: lowest && { label: "Lowest day", strong: "Lowest", value: energy(lowest.kwh), detail: day(lowest.date) },
+    peak: peak && {
       label: "Peak power",
       strong: "Peak",
       value: `${formatNumber(peak.watts, 0, options.locale)} ${options.heroUnit}`,
       detail: day(peak.date),
       ...(peak.at === null ? {} : { aside: timeOfDay(peak.at, options.timezone, options.locale), besideDetail: true }),
     },
-    limitSeconds === null
+    limit: limitSeconds === null
       ? null
       : {
           label: "Inverter's limit",
@@ -54,7 +63,7 @@ export function recordTiles(records: DayRecords, options: RecordOptions): Tile[]
             ? { detail: `Most on ${day(mostAtLimit.date)}`, aside: formatDuration(mostAtLimit.seconds) }
             : { detail: null }),
         },
-    derateCount === null
+    heat: derateCount === null
       ? null
       : {
           label: "Heat derating",
@@ -64,7 +73,6 @@ export function recordTiles(records: DayRecords, options: RecordOptions): Tile[]
             ? { detail: `Most on ${day(mostDerated.date)}`, aside: `${formatDuration(derateSeconds ?? 0)} total` }
             : { detail: null }),
         },
-    specificYield === null ? null : specificYieldTile(specificYield, options),
-  ];
-  return tiles.filter((tile) => tile !== null);
+    specific: specificYield === null ? null : specificYieldTile(specificYield, options),
+  };
 }

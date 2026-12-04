@@ -14,15 +14,23 @@ export function yearLines(figures: YearFigures, options: RecordOptions): YearLin
   const energy = (value: number) => `${formatNumber(value, options.decimals, options.locale)} ${options.unit}`;
   const mass = (value: number) => `${formatNumber(value, 0, options.locale)} kg`;
   const { bestMonth, lifetimeKwh, lifetimeCo2Kg } = figures;
+  const records = recordTiles(figures, options);
+  // The year's story first, then what held it back, side by side as their
+  // details run two lines; the reference figures last, set quieter.
   const tiles: Array<Tile | null> = [
     bestMonth && { label: "Best month", strong: "Best", value: energy(bestMonth.totalKwh), detail: monthName(bestMonth.month, options.locale) },
-    ...recordTiles(figures, options),
-    { label: "CO2 avoided", strong: "CO2", value: mass(figures.co2Kg), detail: null },
+    records.best,
+    records.lowest,
+    records.peak,
+    records.limit,
+    records.heat,
+    records.specific,
+    { label: "CO\u2082 avoided", strong: "CO\u2082", value: mass(figures.co2Kg), detail: null, quiet: true },
     // Lifetime figures come from the inverter's own counter, which predates
     // this server's history. Whole kilowatt hours: the total runs long, and a
     // tenth means nothing at that size.
-    lifetimeKwh === null ? null : { label: "Lifetime yield", strong: "yield", value: `${formatNumber(lifetimeKwh, 0, options.locale)} ${options.unit}`, detail: null },
-    lifetimeCo2Kg === null ? null : { label: "Lifetime CO2", strong: "Lifetime CO2", value: mass(lifetimeCo2Kg), detail: null },
+    lifetimeKwh === null ? null : { label: "Lifetime yield", strong: "yield", value: `${formatNumber(lifetimeKwh, 0, options.locale)} ${options.unit}`, detail: null, quiet: true },
+    lifetimeCo2Kg === null ? null : { label: "Lifetime CO\u2082", strong: "Lifetime CO\u2082", value: mass(lifetimeCo2Kg), detail: null, quiet: true },
   ];
   return { total: energy(figures.totalKwh), tiles: tiles.filter((tile) => tile !== null) };
 }

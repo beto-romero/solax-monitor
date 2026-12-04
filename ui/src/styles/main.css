@@ -796,6 +796,8 @@ body.stale #updated { color: var(--alert); }
 .verdict-title { margin: 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; }
 .verdict-detail { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
 .verdict-detail:empty { display: none; }
+.verdict-help { margin: 6px 0 0; max-width: 60ch; font-size: 13px; line-height: 1.45; }
+.verdict-help[hidden] { display: none; }
 .verdict .updated-group { margin-left: auto; flex: none; font-size: 12px; }
 .verdict-mark { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
 .verdict[data-tone="good"] .verdict-mark { background: var(--good); }

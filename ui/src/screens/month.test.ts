@@ -27,12 +27,12 @@ test("each figure is a tile led by its value, with its detail underneath", () =>
   expect(monthLines(september, "August", options).tiles).toEqual([
     { label: "Best day", strong: "Best", value: "17.9 kWh", detail: unbroken("14 Sept") },
     { label: "Lowest day", strong: "Lowest", value: "4.2 kWh", detail: unbroken("3 Sept") },
-    { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm", besideDetail: true },
     { label: "Inverter's limit", strong: "limit", value: unbroken("6 h"), exact: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}`, aside: unbroken("1 h 59 min") },
     { label: "Heat derating", strong: "Heat", value: "26 times", detail: `Most on ${unbroken("26 Sept")}`, aside: `${unbroken("4 h 20 min")} total` },
-    { label: "Specific yield", strong: "yield", value: "104 kWh", detail: "Per kW of inverter rating" },
-    { label: "CO2 avoided", strong: "CO2", value: "222 kg", detail: null },
-    { label: "Days recorded", strong: "recorded", value: "30 days", detail: null },
+    { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm", besideDetail: true },
+    { label: "Specific yield", strong: "yield", value: "104 kWh", detail: "Per kW of inverter rating", quiet: true },
+    { label: "CO\u2082 avoided", strong: "CO\u2082", value: "222 kg", detail: null, quiet: true },
+    { label: "Days recorded", strong: "recorded", value: "30 days", detail: null, quiet: true },
   ]);
 });
 
@@ -49,7 +49,7 @@ test("specific yield names what it is per: the panels when their capacity is kno
   const perPanel = monthLines({ ...september, specificYield: { kwhPerKw: 85.2, per: "panels" } }, "August", options).tiles.find(
     (tile) => tile.label === "Specific yield",
   );
-  expect(perPanel).toEqual({ label: "Specific yield", strong: "yield", value: "85 kWh", detail: "Per kWp of panels" });
+  expect(perPanel).toEqual({ label: "Specific yield", strong: "yield", value: "85 kWh", detail: "Per kWp of panels", quiet: true });
 });
 
 test("heat derating counts in times, and a month without any says so plainly", () => {

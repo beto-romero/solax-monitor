@@ -48,7 +48,9 @@ export function heroLines(
 /** The words under the meter: the seconds left before the inverter feeds
  * the grid while it counts them down, then how close the power is to the
  * most the inverter delivers. */
-export function meterCaption(watts: number, limitWatts: number, countdownSeconds: number | null): string {
+export function meterCaption(watts: number, limitWatts: number, countdownSeconds: number | null, faulted = false): string {
+  // Stopped by a fault is not resting: it says why it gives nothing.
+  if (faulted) return "Stopped by a fault";
   if (countdownSeconds !== null && countdownSeconds > 0) return `Connecting to the grid in ${countdownSeconds} s`;
   const fraction = limitWatts > 0 ? watts / limitWatts : 0;
   if (fraction < 0.02) return "Idle";
@@ -66,12 +68,41 @@ export interface VerdictInput {
   deratingNow: boolean;
   deratesToday: number | null;
   faultReadingsToday: number;
+  /** The faults the inverter names, as "Grid Lost Fault", when it does. */
+  faultLabels?: string[];
 }
 
 export interface Verdict {
   tone: "good" | "limit" | "heat" | "watch" | "fault" | "idle";
   title: string;
   detail: string;
+  /** What to do about it, in plain words, when there is something to do. */
+  help?: string;
+}
+
+/** The grid faults this inverter has been seen to report. Losing the grid
+ * trips its voltage and frequency protection at the same moment. */
+const GRID_LOST = "Grid Lost Fault";
+const GRID_OUT_OF_RANGE = ["Grid Volt Fault", "Grid Frequency Fault"];
+
+/** A fault said plainly: what stopped, the inverter's own words for it, and
+ * the one thing to do. Only faults seen on this inverter are explained; any
+ * other is named as reported, since a wrong explanation is worse than none. */
+export function faultVerdict(runMode: string | null, labels: string[]): Verdict {
+  const detail = labels.length ? labels.join(" · ") : "The inverter reports a fault";
+  if (runMode === "Permanent Fault") {
+    return { tone: "fault", title: "Stopped by a fault", detail, help: "It will not restart by itself. Contact the installer and give them the fault shown here." };
+  }
+  const gridLost = labels.includes(GRID_LOST);
+  if (gridLost || labels.some((label) => GRID_OUT_OF_RANGE.includes(label))) {
+    return {
+      tone: "fault",
+      title: gridLost ? "Stopped: the grid is off" : "Stopped: the grid is out of range",
+      detail,
+      help: "The inverter stops when the grid goes, to keep line workers safe, and restarts by itself once it is back. If the house has power and this lasts, check the inverter's AC breaker.",
+    };
+  }
+  return { tone: "fault", title: "Stopped by a fault", detail, help: "If it lasts more than an hour, contact the installer and give them the fault shown here." };
 }
 
 /** What today has been like, for the words under a calm verdict. */
@@ -89,7 +120,7 @@ function dayInWords(deratesToday: number | null, faultReadingsToday: number): st
 export function verdictOf(input: VerdictInput): Verdict {
   const day = dayInWords(input.deratesToday, input.faultReadingsToday);
   const fraction = input.limitWatts > 0 ? input.watts / input.limitWatts : 0;
-  if (input.severity === "fault") return { tone: "fault", title: input.runMode ?? "Fault", detail: "The inverter reports a fault" };
+  if (input.severity === "fault") return faultVerdict(input.runMode, input.faultLabels ?? []);
   if (input.status.kind === "stale") return { tone: "watch", title: input.status.text, detail: "These are the last figures received" };
   if (input.severity === "warn") return { tone: "watch", title: input.runMode ?? "Check the inverter", detail: day };
   if (input.status.kind === "asleep") return { tone: "idle", title: input.status.text, detail: day };
@@ -135,6 +166,7 @@ const MARKUP = `
       <div class="verdict-words">
         <h2 class="verdict-title">Waiting for the first reading</h2>
         <p class="verdict-detail"></p>
+        <p class="verdict-help" hidden></p>
       </div>
       <span class="updated-group">
         <span class="tick"></span>
@@ -238,6 +270,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
   const verdictBox = find(".verdict");
   const verdictTitle = find(".verdict-title");
   const verdictDetail = find(".verdict-detail");
+  const verdictHelp = find(".verdict-help");
   const heatGauge = find(".gauge-heat");
   const heatValue = find(".heat-value");
   const heatPeak = find(".heat-peak");
@@ -502,7 +535,7 @@ export function createHome(context: Context, state: AppState, controller: Contro
     meter.style.width = (Math.max(0, Math.min(1, fraction)) * 100).toFixed(1) + "%";
     // The share in bold apart from its words, so a theme can set it on a
     // line of its own: "88%" over "of the inverter's limit".
-    const words = meterCaption(watts, context.limitWatts, countdown);
+    const words = meterCaption(watts, context.limitWatts, countdown, state.now?.reading?.health.severity === "fault");
     const share = /^(\d+%) (.+)$/.exec(words);
     if (share) {
       const figure = document.createElement("b");
@@ -537,12 +570,15 @@ export function createHome(context: Context, state: AppState, controller: Contro
       deratingNow: lastDerate !== undefined && reading.ts - lastDerate[1] <= context.intervalSeconds * 3,
       deratesToday: now.today.derate_count ?? null,
       faultReadingsToday: now.today.fault_readings,
+      faultLabels: (reading.health.fault?.codes ?? []).map((entry) => entry.label),
     });
     verdictBox.dataset.tone = verdict.tone;
     // A theme may take its mood from the verdict, so it is told page-wide.
     document.documentElement.dataset.tone = verdict.tone;
     verdictTitle.textContent = verdict.title;
     verdictDetail.textContent = verdict.detail;
+    verdictHelp.textContent = verdict.help ?? "";
+    verdictHelp.hidden = !verdict.help;
   };
 
   const paintHeat = () => {

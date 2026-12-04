@@ -35,6 +35,9 @@ export interface Tile {
   strong?: string;
   value: string;
   detail: string | null;
+  /** A reference figure rather than part of the period's story, which a
+   * theme may set quieter. */
+  quiet?: boolean;
   /** The exact figure when the value is rounded, shown on hover. */
   exact?: string;
   /** A second part of the detail, such as the time of a peak, which a theme
@@ -214,7 +217,7 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
       tiles.replaceChildren(
         ...list.map((tile) => {
           const card = document.createElement("section");
-          card.className = "card tile";
+          card.className = tile.quiet ? "card tile quiet" : "card tile";
           card.innerHTML = '<p class="tile-label"></p><p class="tile-value"></p><p class="tile-detail"></p>';
           card.querySelector(".tile-label")!.append(...labelParts(tile.label, tile.strong));
           const value = card.querySelector(".tile-value") as HTMLElement;

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { heatLine, heroLines, meterCaption, verdictOf, type VerdictInput } from "./home";
+import { faultVerdict, heatLine, heroLines, meterCaption, verdictOf, type VerdictInput } from "./home";
 
 test("the meter's caption counts down to the grid connection, then measures against the real limit", () => {
   expect(meterCaption(0, 3300, 37)).toBe("Connecting to the grid in 37 s");
@@ -64,4 +64,16 @@ test("the heat line shows only on a day the heat held output back", () => {
     tip: "The inverter lowered its output to cool down. Today it did so 3 times, 27 min in total.",
   });
   expect(heatLine(1, 540)?.tip).toContain("1 time,");
+});
+
+test("a fault says what stopped, the inverter's words for it, and what to do", () => {
+  const lost = verdictOf({ ...calm, severity: "fault", runMode: "Fault", watts: 0, faultLabels: ["Grid Lost Fault", "Grid Volt Fault"] });
+  expect(lost.title).toBe("Stopped: the grid is off");
+  expect(lost.detail).toBe("Grid Lost Fault · Grid Volt Fault");
+  expect(lost.help).toMatch(/restarts by itself/);
+  expect(faultVerdict("Fault", ["Grid Frequency Fault"]).title).toBe("Stopped: the grid is out of range");
+  // A fault this inverter has not been seen to report is named, not explained.
+  expect(faultVerdict("Fault", ["7"])).toMatchObject({ title: "Stopped by a fault", detail: "7" });
+  expect(faultVerdict("Permanent Fault", []).help).toMatch(/will not restart by itself/);
+  expect(meterCaption(0, 3300, null, true)).toBe("Stopped by a fault");
 });

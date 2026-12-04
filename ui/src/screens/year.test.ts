@@ -35,9 +35,9 @@ test("the year's figures are tiles: its best month, its day records, then the li
     { label: "Peak power", strong: "Peak", value: "3,447 W", detail: unbroken("22 Sept"), aside: "12:11 pm", besideDetail: true },
     { label: "Inverter's limit", strong: "limit", value: unbroken("6 h"), exact: unbroken("5 h 30 min"), detail: `Most on ${unbroken("26 Sept")}`, aside: unbroken("1 h 59 min") },
     { label: "Heat derating", strong: "Heat", value: "26 times", detail: `Most on ${unbroken("26 Sept")}`, aside: `${unbroken("4 h 20 min")} total` },
-    { label: "Specific yield", strong: "yield", value: "62 kWh", detail: "Per kWp of panels" },
-    { label: "CO2 avoided", strong: "CO2", value: "149 kg", detail: null },
-    { label: "Lifetime yield", strong: "yield", value: "2,081 kWh", detail: null },
-    { label: "Lifetime CO2", strong: "Lifetime CO2", value: "1,478 kg", detail: null },
+    { label: "Specific yield", strong: "yield", value: "62 kWh", detail: "Per kWp of panels", quiet: true },
+    { label: "CO\u2082 avoided", strong: "CO\u2082", value: "149 kg", detail: null, quiet: true },
+    { label: "Lifetime yield", strong: "yield", value: "2,081 kWh", detail: null, quiet: true },
+    { label: "Lifetime CO\u2082", strong: "Lifetime CO\u2082", value: "1,478 kg", detail: null, quiet: true },
   ]);
 });
