@@ -197,6 +197,7 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
   // The cards arrive one after another when the period changes, not when a
   // reading or a resize paints the same period again.
   let shownPeriod = "";
+  let arrival: ReturnType<typeof setTimeout> | null = null;
   nearest.addEventListener("click", () => {
     if (nearest.dataset.target) goTo(nearest.dataset.target);
   });
@@ -248,6 +249,13 @@ export function createPeriodFrame(screen: HTMLElement, goTo: (target: string) =>
         tiles.classList.remove("arrive");
         void tiles.offsetWidth;
         tiles.classList.add("arrive");
+        // Once they have arrived the class goes, or the cards a reading
+        // draws again would arrive again too.
+        if (arrival !== null) clearTimeout(arrival);
+        arrival = setTimeout(() => {
+          tiles.classList.remove("arrive");
+          arrival = null;
+        }, 80 + list.length * 30 + 420 + 50);
       }
       fitValues(tiles);
       // Measured against the fallback lettering, the figures are measured
